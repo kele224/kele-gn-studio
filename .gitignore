@@ -1,0 +1,11 @@
+# Fichiers temporaires et secrets — # Kele-GN #
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+node_modules/
+dist-apk/
+*.keystore
+*.jks
+.env
+.env.local
