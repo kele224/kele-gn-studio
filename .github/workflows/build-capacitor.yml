@@ -1,0 +1,124 @@
+# ==============================================================
+# Kele-GN Studio — Build Android APK (Capacitor)
+# Signature : # Kele-GN #
+# ==============================================================
+name: "Build APK (Capacitor) — # Kele-GN #"
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_name:
+        description: "Nom affiché de l'application (ex. KG Coran)"
+        required: true
+        type: string
+        default: "KG Coran"
+      app_id:
+        description: "ID Android unique (ex. com.kelegn.kgcoran)"
+        required: true
+        type: string
+        default: "com.kelegn.kgcoran"
+      app_dir:
+        description: "Dossier cible dans le dépôt (ex. apps/kg-coran)"
+        required: true
+        type: string
+        default: "apps/kg-coran"
+
+permissions:
+  contents: read
+
+jobs:
+  build-android-apk:
+    name: "Compilation APK — # Kele-GN #"
+    runs-on: ubuntu-latest
+
+    env:
+      APP_NAME: ${{ inputs.app_name }}
+      APP_ID: ${{ inputs.app_id }}
+      APP_DIR: ${{ inputs.app_dir }}
+      SIGNATURE: "# Kele-GN #"
+
+    steps:
+      - name: "1. Récupérer le dépôt kele224/kele-gn-studio"
+        uses: actions/checkout@v4
+
+      - name: "2. Vérifier la structure de l'application"
+        run: |
+          echo "### Kele-GN Studio — $SIGNATURE" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Application** : \`$APP_NAME\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **ID Android** : \`$APP_ID\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Dossier** : \`$APP_DIR\`" >> "$GITHUB_STEP_SUMMARY"
+
+          test -d "$APP_DIR" || { echo "::error::Dossier introuvable : $APP_DIR"; exit 1; }
+          test -f "$APP_DIR/index.html" || { echo "::error::Fichier manquant : $APP_DIR/index.html"; exit 1; }
+          test -f "$APP_DIR/manifest.json" || { echo "::error::Fichier manquant : $APP_DIR/manifest.json"; exit 1; }
+
+          node -e "
+            const fs = require('fs');
+            const path = require('path');
+            const dir = process.env.APP_DIR;
+            for (const f of fs.readdirSync(dir)) {
+              if (f.endsWith('.json')) {
+                JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+                console.log('JSON OK:', f);
+              }
+            }
+          "
+
+      - name: "3. Configurer Node.js 20"
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: "4. Configurer Java 21"
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: "5. Initialiser Capacitor & copier les fichiers Web"
+        run: |
+          WORK_DIR="$RUNNER_TEMP/kele-gn-cap"
+          rm -rf "$WORK_DIR"
+          mkdir -p "$WORK_DIR/www"
+          cp -r "$APP_DIR"/* "$WORK_DIR/www/"
+
+          cd "$WORK_DIR"
+          npm init -y
+          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+
+          node -e "
+            const fs = require('fs');
+            const cfg = {
+              appId: process.env.APP_ID,
+              appName: process.env.APP_NAME,
+              webDir: 'www',
+              bundledWebRuntime: false,
+              server: { androidScheme: 'https' }
+            };
+            fs.writeFileSync('capacitor.config.json', JSON.stringify(cfg, null, 2));
+          "
+
+          npx cap add android
+          npx cap sync android
+
+      - name: "6. Compiler l'APK Debug avec Gradle"
+        run: |
+          cd "$RUNNER_TEMP/kele-gn-cap/android"
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+          SLUG=$(echo "$APP_DIR" | sed 's|.*/||; s|[^a-zA-Z0-9._-]|-|g')
+          APK_SRC="app/build/outputs/apk/debug/app-debug.apk"
+          test -f "$APK_SRC" || { echo "::error::APK non généré."; exit 1; }
+
+          mkdir -p "$GITHUB_WORKSPACE/dist-apk"
+          cp "$APK_SRC" "$GITHUB_WORKSPACE/dist-apk/${SLUG}-debug.apk"
+          echo "APK_ARTIFACT=${SLUG}-debug-apk" >> "$GITHUB_ENV"
+          echo "- **Statut** : APK généré avec succès (${SLUG}-debug.apk) — $SIGNATURE" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: "7. Publier l'APK en Artifact"
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APK_ARTIFACT }}
+          path: dist-apk/*.apk
+          retention-days: 30
