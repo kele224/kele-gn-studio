@@ -1,39 +1,1730 @@
-/* KG Coran — # Kele-GN # */
-const SURAHS = [
-  { num: 1, name: "Al-Fatiha", ar: "الفاتحة", ayahs: 7 },
-  { num: 36, name: "Ya-Sin", ar: "يس", ayahs: 83 },
-  { num: 67, name: "Al-Mulk", ar: "الملك", ayahs: 30 },
-  { num: 112, name: "Al-Ikhlas", ar: "الإخلاص", ayahs: 4 },
-  { num: 113, name: "Al-Falaq", ar: "الفلق", ayahs: 5 },
-  { num: 114, name: "An-Nas", ar: "الناس", ayahs: 6 }
-];
+/* =====================================================================
+   KG-Coran — Application communautaire complète
+   ID Android : com.kelegn.kgcoran
+   Signature obligatoire : # Kele-GN #
+   ===================================================================== */
+(function () {
+  "use strict";
 
-const listEl = document.getElementById("surahList");
-const searchEl = document.getElementById("searchInput");
+  const APP_SIGNATURE = "# Kele-GN #";
+  const APP_ID = "com.kelegn.kgcoran";
 
-function loadCount() {
-  try { return Number(localStorage.getItem("kg_reads") || 0); } catch (e) { return 0; }
+  /* -------------------------------------------------------------------
+     Stockage local sécurisé (aucune SecurityError en iframe sandboxée)
+     ------------------------------------------------------------------- */
+  const memStore = new Map();
+  const safeStorage = {
+    get(key, fallback = null) {
+      try {
+        const raw = window.localStorage.getItem(key);
+        return raw === null ? fallback : JSON.parse(raw);
+      } catch (e) {
+        return memStore.has(key) ? memStore.get(key) : fallback;
+      }
+    },
+    set(key, value) {
+      try {
+        window.localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        memStore.set(key, value);
+      }
+    },
+    remove(key) {
+      try {
+        window.localStorage.removeItem(key);
+      } catch (e) {
+        memStore.delete(key);
+      }
+    }
+  };
+
+  /* -------------------------------------------------------------------
+     Catalogue complet des 114 sourates (données hors-ligne exactes)
+     Format : [num, nomFr, arabe, type(M=Mecquoise,D=Médinoise), versets]
+     ------------------------------------------------------------------- */
+  const SURAHS = [
+    [1, "Al-Fatiha", "الفاتحة", "M", 7],
+    [2, "Al-Baqara", "البقرة", "D", 286],
+    [3, "Al-Imran", "آل عمران", "D", 200],
+    [4, "An-Nisa", "النساء", "D", 176],
+    [5, "Al-Ma'ida", "المائدة", "D", 120],
+    [6, "Al-An'am", "الأنعام", "M", 165],
+    [7, "Al-A'raf", "الأعراف", "M", 206],
+    [8, "Al-Anfal", "الأنفال", "D", 75],
+    [9, "At-Tawba", "التوبة", "D", 129],
+    [10, "Yunus", "يونس", "M", 109],
+    [11, "Hud", "هود", "M", 123],
+    [12, "Yusuf", "يوسف", "M", 111],
+    [13, "Ar-Ra'd", "الرعد", "D", 43],
+    [14, "Ibrahim", "إبراهيم", "M", 52],
+    [15, "Al-Hijr", "الحجر", "M", 99],
+    [16, "An-Nahl", "النحل", "M", 128],
+    [17, "Al-Isra", "الإسراء", "M", 111],
+    [18, "Al-Kahf", "الكهف", "M", 110],
+    [19, "Maryam", "مريم", "M", 98],
+    [20, "Ta-Ha", "طه", "M", 135],
+    [21, "Al-Anbiya", "الأنبياء", "M", 112],
+    [22, "Al-Hajj", "الحج", "D", 78],
+    [23, "Al-Mu'minun", "المؤمنون", "M", 118],
+    [24, "An-Nur", "النور", "D", 64],
+    [25, "Al-Furqan", "الفرقان", "M", 77],
+    [26, "Ash-Shu'ara", "الشعراء", "M", 227],
+    [27, "An-Naml", "النمل", "M", 93],
+    [28, "Al-Qasas", "القصص", "M", 88],
+    [29, "Al-Ankabut", "العنكبوت", "M", 69],
+    [30, "Ar-Rum", "الروم", "M", 60],
+    [31, "Luqman", "لقمان", "M", 34],
+    [32, "As-Sajda", "السجدة", "M", 30],
+    [33, "Al-Ahzab", "الأحزاب", "D", 73],
+    [34, "Saba", "سبأ", "M", 54],
+    [35, "Fatir", "فاطر", "M", 45],
+    [36, "Ya-Sin", "يس", "M", 83],
+    [37, "As-Saffat", "الصافات", "M", 182],
+    [38, "Sad", "ص", "M", 88],
+    [39, "Az-Zumar", "الزمر", "M", 75],
+    [40, "Ghafir", "غافر", "M", 85],
+    [41, "Fussilat", "فصلت", "M", 54],
+    [42, "Ash-Shura", "الشورى", "M", 53],
+    [43, "Az-Zukhruf", "الزخرف", "M", 89],
+    [44, "Ad-Dukhan", "الدخان", "M", 59],
+    [45, "Al-Jathiya", "الجاثية", "M", 37],
+    [46, "Al-Ahqaf", "الأحقاف", "M", 35],
+    [47, "Muhammad", "محمد", "D", 38],
+    [48, "Al-Fath", "الفتح", "D", 29],
+    [49, "Al-Hujurat", "الحجرات", "D", 18],
+    [50, "Qaf", "ق", "M", 45],
+    [51, "Adh-Dhariyat", "الذاريات", "M", 60],
+    [52, "At-Tur", "الطور", "M", 49],
+    [53, "An-Najm", "النجم", "M", 62],
+    [54, "Al-Qamar", "القمر", "M", 55],
+    [55, "Ar-Rahman", "الرحمن", "D", 78],
+    [56, "Al-Waqi'a", "الواقعة", "M", 96],
+    [57, "Al-Hadid", "الحديد", "D", 29],
+    [58, "Al-Mujadila", "المجادلة", "D", 22],
+    [59, "Al-Hashr", "الحشر", "D", 24],
+    [60, "Al-Mumtahana", "الممتحنة", "D", 13],
+    [61, "As-Saff", "الصف", "D", 14],
+    [62, "Al-Jumu'a", "الجمعة", "D", 11],
+    [63, "Al-Munafiqun", "المنافقون", "D", 11],
+    [64, "At-Taghabun", "التغابن", "D", 18],
+    [65, "At-Talaq", "الطلاق", "D", 12],
+    [66, "At-Tahrim", "التحريم", "D", 12],
+    [67, "Al-Mulk", "الملك", "M", 30],
+    [68, "Al-Qalam", "القلم", "M", 52],
+    [69, "Al-Haqqa", "الحاقة", "M", 52],
+    [70, "Al-Ma'arij", "المعارج", "M", 44],
+    [71, "Nuh", "نوح", "M", 28],
+    [72, "Al-Jinn", "الجن", "M", 28],
+    [73, "Al-Muzzammil", "المزمل", "M", 20],
+    [74, "Al-Muddathir", "المدثر", "M", 56],
+    [75, "Al-Qiyama", "القيامة", "M", 40],
+    [76, "Al-Insan", "الإنسان", "D", 31],
+    [77, "Al-Mursalat", "المرسلات", "M", 50],
+    [78, "An-Naba", "النبأ", "M", 40],
+    [79, "An-Nazi'at", "النازعات", "M", 46],
+    [80, "Abasa", "عبس", "M", 42],
+    [81, "At-Takwir", "التكوير", "M", 29],
+    [82, "Al-Infitar", "الانفطار", "M", 19],
+    [83, "Al-Mutaffifin", "المطففين", "M", 36],
+    [84, "Al-Inshiqaq", "الانشقاق", "M", 25],
+    [85, "Al-Buruj", "البروج", "M", 22],
+    [86, "At-Tariq", "الطارق", "M", 17],
+    [87, "Al-A'la", "الأعلى", "M", 19],
+    [88, "Al-Ghashiya", "الغاشية", "M", 26],
+    [89, "Al-Fajr", "الفجر", "M", 30],
+    [90, "Al-Balad", "البلد", "M", 20],
+    [91, "Ash-Shams", "الشمس", "M", 15],
+    [92, "Al-Layl", "الليل", "M", 21],
+    [93, "Ad-Duha", "الضحى", "M", 11],
+    [94, "Ash-Sharh", "الشرح", "M", 8],
+    [95, "At-Tin", "التين", "M", 8],
+    [96, "Al-Alaq", "العلق", "M", 19],
+    [97, "Al-Qadr", "القدر", "M", 5],
+    [98, "Al-Bayyina", "البينة", "D", 8],
+    [99, "Az-Zalzala", "الزلزلة", "D", 8],
+    [100, "Al-Adiyat", "العاديات", "M", 11],
+    [101, "Al-Qari'a", "القارعة", "M", 11],
+    [102, "At-Takathur", "التكاثر", "M", 8],
+    [103, "Al-Asr", "العصر", "M", 3],
+    [104, "Al-Humaza", "الهمزة", "M", 9],
+    [105, "Al-Fil", "الفيل", "M", 5],
+    [106, "Quraysh", "قريش", "M", 4],
+    [107, "Al-Ma'un", "الماعون", "M", 7],
+    [108, "Al-Kawthar", "الكوثر", "M", 3],
+    [109, "Al-Kafirun", "الكافرون", "M", 6],
+    [110, "An-Nasr", "النصر", "D", 3],
+    [111, "Al-Masad", "المسد", "M", 5],
+    [112, "Al-Ikhlas", "الإخلاص", "M", 4],
+    [113, "Al-Falaq", "الفلق", "M", 5],
+    [114, "An-Nas", "الناس", "M", 6]
+  ].map((s) => ({
+    number: s[0],
+    name: s[1],
+    arabic: s[2],
+    revelation: s[3] === "M" ? "Mecquoise" : "Médinoise",
+    ayahs: s[4]
+  }));
+
+  /* Sourates intégrales pré-embarquées pour lecture 100% hors-ligne immédiate */
+  const BUILTIN_SURAHS = {
+    1: [
+      ["بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", "Au nom d'Allah, le Tout Miséricordieux, le Très Miséricordieux."],
+      ["الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ", "Louange à Allah, Seigneur de l'univers."],
+      ["الرَّحْمَٰنِ الرَّحِيمِ", "Le Tout Miséricordieux, le Très Miséricordieux,"],
+      ["مَالِكِ يَوْمِ الدِّينِ", "Maître du Jour de la rétribution."],
+      ["إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", "C'est Toi seul que nous adorons, et c'est Toi seul dont nous implorons secours."],
+      ["اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ", "Guide-nous dans le droit chemin,"],
+      ["صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ", "le chemin de ceux que Tu as comblés de faveurs, non pas de ceux qui ont encouru Ta colère, ni des égarés."]
+    ],
+    103: [
+      ["وَالْعَصْرِ", "Par le Temps !"],
+      ["إِنَّ الْإِنسَانَ لَفِي خُسْرٍ", "L'homme est certes, en perdition,"],
+      ["إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ", "sauf ceux qui croient et accomplissent les bonnes œuvres, s'enjoignent mutuellement la vérité et s'enjoignent mutuellement l'endurance."]
+    ],
+    108: [
+      ["إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ", "Nous t'avons certes, accordé l'Abondance (Al-Kawthar)."],
+      ["فَصَلِّ لِرَبِّكَ وَانْحَرْ", "Accomplis la Salat pour ton Seigneur et sacrifie."],
+      ["إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ", "Celui qui te hait sera certes, sans postérité."]
+    ],
+    110: [
+      ["إِذَا جَاءَ نَصْرُ اللَّهِ وَالْفَتْحُ", "Lorsque vient le secours d'Allah ainsi que la victoire,"],
+      ["وَرَأَيْتَ النَّاسَ يَدْخُلُونَ فِي دِينِ اللَّهِ أَفْوَاجًا", "et que tu vois les gens entrer en foule dans la religion d'Allah,"],
+      ["فَسَبِّحْ بِحَمْدِ رَبِّكَ وَاسْتَغْفِرْهُ ۚ إِنَّهُ كَانَ تَوَّابًا", "alors, par la louange, célèbre la gloire de ton Seigneur et implore Son pardon. Car c'est Lui le grand Accueillant au repentir."]
+    ],
+    112: [
+      ["قُلْ هُوَ اللَّهُ أَحَدٌ", "Dis : Il est Allah, Unique."],
+      ["اللَّهُ الصَّمَدُ", "Allah, Le Seul à être imploré pour ce que nous désirons."],
+      ["لَمْ يَلِدْ وَلَمْ يُولَدْ", "Il n'a jamais engendré, n'a pas été engendré non plus."],
+      ["وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ", "Et nul n'est égal à Lui."]
+    ],
+    113: [
+      ["قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ", "Dis : Je cherche protection auprès du Seigneur de l'aube naissante,"],
+      ["مِن شَرِّ مَا خَلَقَ", "contre le mal des êtres qu'Il a créés,"],
+      ["وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ", "contre le mal de l'obscurité quand elle s'approfondit,"],
+      ["وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ", "contre le mal de celles qui soufflent sur les nœuds,"],
+      ["وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ", "et contre le mal de l'envieux quand il envie."]
+    ],
+    114: [
+      ["قُلْ أَعُوذُ بِرَبِّ النَّاسِ", "Dis : Je cherche protection auprès du Seigneur des hommes,"],
+      ["مَلِكِ النَّاسِ", "Le Souverain des hommes,"],
+      ["إِلَٰهِ النَّاسِ", "Dieu des hommes,"],
+      ["مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ", "contre le mal du mauvais conseiller, furtif,"],
+      ["الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ", "qui souffle le mal dans les poitrines des hommes,"],
+      ["مِنَ الْجِنَّةِ وَالنَّاسِ", "qu'il (le conseiller) soit un djinn, ou un être humain."]
+    ]
+  };
+
+  /* Récitateurs maîtres du Tajwid (CDN gratuit Islamic Network) */
+  const RECITERS = [
+    { id: "ar.alafasy", name: "Mishary Rashid Alafasy" },
+    { id: "ar.husary", name: "Mahmoud Khalil Al-Husary (Tajwid)" },
+    { id: "ar.minshawi", name: "Muhammad Siddiq Al-Minshawi" },
+    { id: "ar.abdurrahmaansudais", name: "Abdur-Rahman As-Sudais" },
+    { id: "ar.abdulbasitmurattal", name: "Abdul Basit Abdus Samad" }
+  ];
+
+  /* Dictionnaire des mots du Coran (arabe coranique) */
+  const DICTIONARY = [
+    { ar: "رَحْمَة", tr: "Raḥma", fr: "Miséricorde, grâce", root: "ر-ح-م", cat: "Attributs", ex: "وَكَانَ بِالْمُؤْمِنِينَ رَحِيمًا (33:43)" },
+    { ar: "هُدًى", tr: "Hudā", fr: "Guidance, bonne direction", root: "ه-د-ي", cat: "Guidance", ex: "هُدًى لِّلْمُتَّقِينَ (2:2)" },
+    { ar: "نُور", tr: "Nūr", fr: "Lumière", root: "ن-و-ر", cat: "Guidance", ex: "اللَّهُ نُورُ السَّمَاوَاتِ وَالْأَرْضِ (24:35)" },
+    { ar: "صَبْر", tr: "Ṣabr", fr: "Patience, endurance", root: "ص-ب-ر", cat: "Actions", ex: "إِنَّ اللَّهَ مَعَ الصَّابِرِينَ (2:153)" },
+    { ar: "شُكْر", tr: "Shukr", fr: "Gratitude, reconnaissance", root: "ش-ك-ر", cat: "Actions", ex: "لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ (14:7)" },
+    { ar: "إِيمَان", tr: "Īmān", fr: "Foi, confiance profonde", root: "أ-م-ن", cat: "Foi", ex: "الَّذِينَ آمَنُوا وَتَطْمَئِنُّ قُلُوبُهُم (13:28)" },
+    { ar: "تَقْوَى", tr: "Taqwā", fr: "Piété, conscience d'Allah", root: "و-ق-ي", cat: "Foi", ex: "خَيْرَ الزَّادِ التَّقْوَىٰ (2:197)" },
+    { ar: "قَلْب", tr: "Qalb", fr: "Cœur", root: "ق-ل-ب", cat: "Nature", ex: "بِقَلْبٍ سَلِيمٍ (26:89)" },
+    { ar: "عِلْم", tr: "'Ilm", fr: "Science, savoir", root: "ع-ل-م", cat: "Guidance", ex: "وَقُل رَّبِّ زِدْنِي عِلْمًا (20:114)" },
+    { ar: "ذِكْر", tr: "Dhikr", fr: "Rappel, invocation", root: "ذ-ك-ر", cat: "Actions", ex: "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ (13:28)" },
+    { ar: "سَمَاء", tr: "Samā'", fr: "Ciel", root: "س-م-و", cat: "Nature", ex: "وَالسَّمَاءَ رَفَعَهَا (55:7)" },
+    { ar: "أَرْض", tr: "Arḍ", fr: "Terre", root: "أ-ر-ض", cat: "Nature", ex: "هُوَ الَّذِي جَعَلَ لَكُمُ الْأَرْضَ ذَلُولًا (67:15)" },
+    { ar: "حِكْمَة", tr: "Ḥikma", fr: "Sagesse", root: "ح-ك-م", cat: "Guidance", ex: "يُؤْتِي الْحِكْمَةَ مَن يَشَاءُ (2:269)" },
+    { ar: "تَوْبَة", tr: "Tawba", fr: "Repentir, retour vers Allah", root: "ت-و-ب", cat: "Actions", ex: "إِنَّ اللَّهَ يُحِبُّ التَّوَّابِينَ (2:222)" },
+    { ar: "سَلَام", tr: "Salām", fr: "Paix, sérénité", root: "س-ل-م", cat: "Attributs", ex: "سَلَامٌ قَوْلًا مِّن رَّبٍّ رَّحِيمٍ (36:58)" },
+    { ar: "يَقِين", tr: "Yaqīn", fr: "Certitude absolue", root: "ي-ق-ن", cat: "Foi", ex: "وَاعْبُدْ رَبَّكَ حَتَّىٰ يَأْتِيَكَ الْيَقِينُ (15:99)" }
+  ];
+
+  const COMPLETE_VERSE_GAMES = [
+    { q: "بِسْمِ اللَّهِ الرَّحْمَٰنِ ...", answer: "الرَّحِيمِ", options: ["الرَّحِيمِ", "الْعَالَمِينَ", "الْحَكِيمِ", "الْعَظِيمِ"] },
+    { q: "قُلْ هُوَ اللَّهُ ...", answer: "أَحَدٌ", options: ["أَحَدٌ", "الصَّمَدُ", "الْفَلَقِ", "النَّاسِ"] },
+    { q: "فَإِنَّ مَعَ الْعُسْرِ ...", answer: "يُسْرًا", options: ["يُسْرًا", "صَبْرًا", "نُورًا", "خَيْرًا"] },
+    { q: "وَقُل رَّبِّ زِدْنِي ...", answer: "عِلْمًا", options: ["عِلْمًا", "مَالًا", "رِزْقًا", "حِلْمًا"] }
+  ];
+
+  /* Azkar (Matin, Soir, Avant de dormir) */
+  const AZKAR = {
+    matin: [
+      { id: "m1", title: "SubhanAllahi wa bihamdihi", ar: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", fr: "Gloire et louange à Allah.", target: 100 },
+      { id: "m2", title: "Ayat al-Kursi", ar: "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ", fr: "Allah ! Point de divinité à part Lui, le Vivant, Celui qui subsiste par Lui-même.", target: 1 },
+      { id: "m3", title: "Protection du matin", ar: "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ", fr: "Au nom d'Allah, tel qu'avec Son nom rien ne peut nuire ni sur terre ni dans le ciel.", target: 3 }
+    ],
+    soir: [
+      { id: "s1", title: "Protection du soir", ar: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ", fr: "Nous voici au soir et le royaume appartient à Allah, louange à Allah.", target: 1 },
+      { id: "s2", title: "Sayyid al-Istighfar", ar: "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ", fr: "Je demande pardon à Allah le Très Grand et je me repens vers Lui.", target: 33 },
+      { id: "s3", title: "Les 3 protectrices", ar: "قُلْ هُوَ اللَّهُ أَحَدٌ • قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ • قُلْ أَعُوذُ بِرَبِّ النَّاسِ", fr: "Al-Ikhlas, Al-Falaq et An-Nas (3 fois chacune).", target: 3 }
+    ],
+    sommeil: [
+      { id: "n1", title: "Tasbih de Fatima", ar: "سُبْحَانَ اللَّهِ", fr: "Gloire à Allah (33 fois).", target: 33 },
+      { id: "n2", title: "Tahmid", ar: "الْحَمْدُ لِلَّهِ", fr: "Louange à Allah (33 fois).", target: 33 },
+      { id: "n3", title: "Takbir", ar: "اللَّهُ أَكْبَرُ", fr: "Allah est le Plus Grand (34 fois).", target: 34 },
+      { id: "n4", title: "Invocation du sommeil", ar: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا", fr: "C'est en Ton nom, ô Allah, que je meurs et que je vis.", target: 1 }
+    ]
+  };
+
+  /* Versets inspirants du jour */
+  const DAILY_VERSES = [
+    { ref: "13:28", ar: "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ", fr: "N'est-ce pas par l'évocation d'Allah que se tranquillisent les cœurs ?" },
+    { ref: "94:6", ar: "إِنَّ مَعَ الْعُسْرِ يُسْرًا", fr: "À côté de la difficulté est, certes, une facilité." },
+    { ref: "20:114", ar: "وَقُل رَّبِّ زِدْنِي عِلْمًا", fr: "Et dis : « Ô mon Seigneur, accroît mes connaissances ! »" },
+    { ref: "2:152", ar: "فَاذْكُرُونِي أَذْكُرْكُمْ", fr: "Souvenez-vous de Moi donc, Je vous récompenserai." },
+    { ref: "1:5", ar: "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", fr: "C'est Toi seul que nous adorons, et c'est Toi seul dont nous implorons secours." }
+  ];
+
+  /* Sonneries intégrées synthétisées */
+  const BUILTIN_TONES = [
+    { id: "builtin:chime", label: "🔔 Carillon doux (intégré)" },
+    { id: "builtin:fajr", label: "🌅 Mélodie Fajr (intégré)" },
+    { id: "builtin:zen", label: "🎶 Tonalité sereine (intégré)" },
+    { id: "surah:1", label: "📖 Sourate Al-Fatiha (Audio)" },
+    { id: "surah:112", label: "📖 Sourate Al-Ikhlas (Audio)" },
+    { id: "surah:67", label: "📖 Sourate Al-Mulk (Audio)" }
+  ];
+
+  /* -------------------------------------------------------------------
+     Helpers UI
+     ------------------------------------------------------------------- */
+  const $ = (id) => document.getElementById(id);
+  let toastTimer = null;
+
+  function showToast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.remove("hidden");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.add("hidden"), 2800);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  /* -------------------------------------------------------------------
+     Navigation par menu dédié ☰
+     ------------------------------------------------------------------- */
+  const VIEW_TITLES = {
+    home: "Accueil",
+    quran: "Coran (114 sourates) & Audio",
+    memo20: "Méthode 20 min / page",
+    quiz: "Révision & Quiz aléatoire",
+    games: "Jeux & Arabe coranique",
+    dict: "Dictionnaire coranique",
+    pitch: "Ton, Rythme & Gamme",
+    azkar: "Azkar",
+    prayer: "Prières, Calendriers & Qibla",
+    alarms: "Alarmes & Sommeil",
+    journal: "Journal / Bloc-notes",
+    security: "Verrouillage & Sécurité",
+    settings: "Paramètres & Hors-ligne"
+  };
+
+  function openDrawer() {
+    $("drawer").classList.add("open");
+    $("drawerBackdrop").classList.remove("hidden");
+  }
+
+  function closeDrawer() {
+    $("drawer").classList.remove("open");
+    $("drawerBackdrop").classList.add("hidden");
+  }
+
+  function switchView(viewName) {
+    document.querySelectorAll(".view").forEach((el) => el.classList.add("hidden"));
+    const target = $("view-" + viewName);
+    if (target) target.classList.remove("hidden");
+
+    document.querySelectorAll(".nav-item").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.view === viewName);
+    });
+    $("headerSubtitle").textContent = VIEW_TITLES[viewName] || "KG-Coran";
+    closeDrawer();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  $("menuOpenBtn").addEventListener("click", openDrawer);
+  $("homeOpenMenuBtn").addEventListener("click", openDrawer);
+  $("menuCloseBtn").addEventListener("click", closeDrawer);
+  $("drawerBackdrop").addEventListener("click", closeDrawer);
+  $("drawerNav").addEventListener("click", (e) => {
+    const btn = e.target.closest(".nav-item");
+    if (btn && btn.dataset.view) switchView(btn.dataset.view);
+  });
+
+  /* -------------------------------------------------------------------
+     Double calendrier (Grégorien & Hégirien) + Verset du jour
+     ------------------------------------------------------------------- */
+  function getDatesText() {
+    const now = new Date();
+    const greg = new Intl.DateTimeFormat("fr-FR", {
+      weekday: "short",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    }).format(now);
+
+    let hijri = "";
+    try {
+      hijri = new Intl.DateTimeFormat("fr-TN-u-ca-islamic-umalqura", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }).format(now);
+    } catch (e) {
+      hijri = "Calendrier Hégirien";
+    }
+    return { greg, hijri };
+  }
+
+  function renderHomeInfo() {
+    const { greg, hijri } = getDatesText();
+    $("homeGregDate").textContent = greg;
+    $("homeHijriDate").textContent = hijri;
+    $("prayerGregDate").textContent = greg;
+    $("prayerHijriDate").textContent = hijri;
+
+    const dayIndex = Math.floor(Date.now() / 86400000) % DAILY_VERSES.length;
+    const v = DAILY_VERSES[dayIndex];
+    $("dailyVerseRef").textContent = v.ref;
+    $("dailyVerseAr").textContent = v.ar;
+    $("dailyVerseFr").textContent = "« " + v.fr + " »";
+  }
+
+  /* -------------------------------------------------------------------
+     Module Coran (114 sourates), Modes de lecture & Hors-ligne
+     ------------------------------------------------------------------- */
+  let favorites = safeStorage.get("kgc_favs", [1, 36, 67, 112]);
+  let offlineTexts = safeStorage.get("kgc_offline_texts", {});
+  let lastRead = safeStorage.get("kgc_last_read", { surah: 1, reciter: "ar.alafasy" });
+  let quranFilter = "all";
+  let readMode = "both";
+  let currentSurahNum = null;
+
+  function populateReciters() {
+    const sel = $("reciterSelect");
+    sel.innerHTML = RECITERS.map(
+      (r) => `<option value="${r.id}">${escapeHtml(r.name)}</option>`
+    ).join("");
+    sel.value = lastRead.reciter || RECITERS[0].id;
+    sel.addEventListener("change", () => {
+      lastRead.reciter = sel.value;
+      safeStorage.set("kgc_last_read", lastRead);
+    });
+  }
+
+  function isSurahOffline(num) {
+    return Boolean(BUILTIN_SURAHS[num] || offlineTexts[num]);
+  }
+
+  function renderSurahList() {
+    const q = $("quranSearch").value.trim().toLowerCase();
+    const list = SURAHS.filter((s) => {
+      const matchSearch =
+        !q ||
+        s.name.toLowerCase().includes(q) ||
+        s.arabic.includes(q) ||
+        String(s.number) === q;
+      const matchFilter =
+        quranFilter === "all" ||
+        (quranFilter === "fav" && favorites.includes(s.number)) ||
+        (quranFilter === "offline" && isSurahOffline(s.number)) ||
+        s.revelation === quranFilter;
+      return matchSearch && matchFilter;
+    });
+
+    $("surahCountLabel").textContent =
+      list.length + " sourate" + (list.length > 1 ? "s" : "");
+    $("offlineCountLabel").textContent = String(
+      Object.keys(BUILTIN_SURAHS).length + Object.keys(offlineTexts).length
+    );
+
+    $("surahList").innerHTML = list.length
+      ? list
+          .map((s) => {
+            const fav = favorites.includes(s.number) ? " ★" : "";
+            const off = isSurahOffline(s.number)
+              ? ' <span class="badge badge-ok" style="margin-left:4px;">Hors-ligne</span>'
+              : "";
+            return `<div class="surah-item" data-num="${s.number}">
+              <div class="surah-num">${s.number}</div>
+              <div class="surah-info">
+                <div class="surah-name">${escapeHtml(s.name)}${fav}${off}</div>
+                <div class="surah-meta">${s.revelation} • ${s.ayahs} versets</div>
+              </div>
+              <div class="surah-ar">${s.arabic}</div>
+            </div>`;
+          })
+          .join("")
+      : '<div class="card" style="text-align:center;color:var(--text-muted);">Aucune sourate trouvée.</div>';
+  }
+
+  async function fetchSurahVerses(num) {
+    if (offlineTexts[num]) return offlineTexts[num];
+    if (BUILTIN_SURAHS[num]) return BUILTIN_SURAHS[num];
+
+    const url = `https://api.alquran.cloud/v1/surah/${num}/editions/quran-uthmani,fr.hamidullah`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("Réseau indisponible");
+    const json = await res.json();
+    const arList = json.data[0].ayahs;
+    const frList = json.data[1].ayahs;
+    const verses = arList.map((a, i) => [a.text, frList[i] ? frList[i].text : ""]);
+    return verses;
+  }
+
+  function renderVersesHtml(num, verses) {
+    const showBismillah = num !== 1 && num !== 9;
+    const modeClass = readMode === "memo" ? "memorize-blur" : "";
+    const arOnly = readMode === "ar";
+    return (
+      (showBismillah ? '<div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>' : "") +
+      verses
+        .map(
+          (v, idx) => `<div class="ayah-card ${modeClass}" data-ayah="${idx + 1}">
+            <div class="ayah-top">
+              <span class="badge">${num}:${idx + 1}</span>
+              ${readMode === "memo" ? '<span style="font-size:11px;color:var(--text-muted);">Toucher pour révéler</span>' : ""}
+            </div>
+            <p class="ayah-ar">${escapeHtml(v[0])}</p>
+            ${arOnly ? "" : `<p class="ayah-fr">${escapeHtml(v[1])}</p>`}
+          </div>`
+        )
+        .join("")
+    );
+  }
+
+  let currentVerses = [];
+
+  async function openSurah(num) {
+    const meta = SURAHS.find((s) => s.number === Number(num));
+    if (!meta) return;
+    currentSurahNum = meta.number;
+    lastRead.surah = meta.number;
+    safeStorage.set("kgc_last_read", lastRead);
+
+    $("quranListPanel").classList.add("hidden");
+    $("quranReaderPanel").classList.remove("hidden");
+    $("quranBackToList").classList.remove("hidden");
+    $("readerTitle").textContent = `${meta.number}. ${meta.name}`;
+    $("readerMeta").textContent = `${meta.arabic} • ${meta.revelation} • ${meta.ayahs} versets`;
+    updateReaderFavBtn();
+
+    const status = $("readerStatus");
+    status.classList.add("hidden");
+    $("readerVerses").innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);">Chargement des versets...</div>';
+
+    try {
+      currentVerses = await fetchSurahVerses(meta.number);
+      $("readerVerses").innerHTML = renderVersesHtml(meta.number, currentVerses);
+    } catch (e) {
+      currentVerses = [];
+      status.classList.remove("hidden");
+      status.textContent = "Connexion Internet requise pour charger cette sourate la première fois. Utilisez « Sauver texte » dès qu'elle est ouverte pour la garder hors-ligne.";
+      $("readerVerses").innerHTML = `<div style="text-align:center;padding:20px;">
+        <div class="surah-ar" style="font-size:32px;margin-bottom:8px;">${meta.arabic}</div>
+        <p style="font-size:13px;color:var(--text-muted);">Les sourates Al-Fatiha, Al-Asr, Al-Kawthar, An-Nasr, Al-Ikhlas, Al-Falaq et An-Nas sont disponibles immédiatement hors-ligne.</p>
+      </div>`;
+    }
+  }
+
+  function updateReaderFavBtn() {
+    const isFav = favorites.includes(currentSurahNum);
+    $("readerFavBtn").textContent = isFav ? "★ Favori" : "☆ Favori";
+  }
+
+  $("quranSearch").addEventListener("input", renderSurahList);
+  document.querySelectorAll("[data-qfilter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      quranFilter = btn.dataset.qfilter;
+      document.querySelectorAll("[data-qfilter]").forEach((b) => b.classList.toggle("active", b === btn));
+      renderSurahList();
+    });
+  });
+
+  $("surahList").addEventListener("click", (e) => {
+    const item = e.target.closest(".surah-item");
+    if (item) openSurah(Number(item.dataset.num));
+  });
+
+  $("quranBackToList").addEventListener("click", () => {
+    $("quranReaderPanel").classList.add("hidden");
+    $("quranListPanel").classList.remove("hidden");
+    $("quranBackToList").classList.add("hidden");
+    renderSurahList();
+  });
+
+  $("readerFavBtn").addEventListener("click", () => {
+    if (!currentSurahNum) return;
+    const idx = favorites.indexOf(currentSurahNum);
+    if (idx >= 0) favorites.splice(idx, 1);
+    else favorites.push(currentSurahNum);
+    safeStorage.set("kgc_favs", favorites);
+    updateReaderFavBtn();
+  });
+
+  document.querySelectorAll("[data-readmode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      readMode = btn.dataset.readmode;
+      document.querySelectorAll("[data-readmode]").forEach((b) => b.classList.toggle("active", b === btn));
+      if (currentSurahNum && currentVerses.length) {
+        $("readerVerses").innerHTML = renderVersesHtml(currentSurahNum, currentVerses);
+      }
+    });
+  });
+
+  $("readerVerses").addEventListener("click", (e) => {
+    const card = e.target.closest(".memorize-blur");
+    if (card) card.classList.toggle("revealed");
+  });
+
+  $("readerDownloadTextBtn").addEventListener("click", async () => {
+    if (!currentSurahNum) return;
+    try {
+      const verses = currentVerses.length ? currentVerses : await fetchSurahVerses(currentSurahNum);
+      offlineTexts[currentSurahNum] = verses;
+      safeStorage.set("kgc_offline_texts", offlineTexts);
+      showToast("Sourate sauvegardée hors-ligne ✓");
+      renderSurahList();
+    } catch (e) {
+      showToast("Connexion requise pour sauvegarder.");
 }
+  });
 
-function render(q = "") {
-  const query = q.trim().toLowerCase();
-  const rows = SURAHS.filter(s => s.name.toLowerCase().includes(query) || s.ar.includes(query));
-  listEl.innerHTML = rows.map(s =>
-    '<div class="surah-card" data-name="' + s.name + '">' +
-      '<div><strong>' + s.num + '. ' + s.name + '</strong><div class="surah-meta">' + s.ayahs + ' versets</div></div>' +
-      '<div class="surah-ar">' + s.ar + '</div>' +
-    '</div>'
-  ).join("");
+  $("homeResumeBtn").addEventListener("click", () => {
+    switchView("quran");
+    openSurah(lastRead.surah || 1);
+  });
+
+  /* -------------------------------------------------------------------
+     Lecteur Audio Persistant (MediaSession écran verrouillé)
+     ------------------------------------------------------------------- */
+  const audioEl = $("audioEl");
+  const audioBar = $("audioBar");
+  let currentAudioSurah = null;
+
+  function getSurahAudioUrl(num, reciterId) {
+    return `https://cdn.islamic.network/quran/audio-surah/128/${reciterId}/${num}.mp3`;
+  }
+
+  function playSurahAudio(num, reciterId) {
+    const meta = SURAHS.find((s) => s.number === Number(num));
+    if (!meta) return;
+    const rec = RECITERS.find((r) => r.id === reciterId) || RECITERS[0];
+    currentAudioSurah = meta.number;
+
+    audioEl.src = getSurahAudioUrl(meta.number, rec.id);
+    audioEl.playbackRate = Number($("audioSpeedSelect").value) || 1;
+    audioBar.classList.remove("hidden");
+    document.body.classList.add("has-audio");
+    $("audioTitle").textContent = `${meta.number}. ${meta.name} — ${meta.arabic}`;
+    $("audioSub").textContent = rec.name;
+
+    audioEl.play().then(() => {
+      $("audioPlayPauseBtn").textContent = "⏸";
+      updateMediaSession(meta, rec);
+    }).catch(() => {
+      showToast("Impossible de lancer l'audio (vérifiez la connexion).");
+    });
+  }
+
+  function updateMediaSession(meta, rec) {
+    if (!("mediaSession" in navigator)) return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: `${meta.number}. ${meta.name}`,
+        artist: rec.name,
+        album: "KG-Coran — # Kele-GN #"
+      });
+      navigator.mediaSession.setActionHandler("play", () => audioEl.play());
+      navigator.mediaSession.setActionHandler("pause", () => audioEl.pause());
+      navigator.mediaSession.setActionHandler("previoustrack", () => {
+        if (currentAudioSurah > 1) playSurahAudio(currentAudioSurah - 1, $("reciterSelect").value);
+      });
+      navigator.mediaSession.setActionHandler("nexttrack", () => {
+        if (currentAudioSurah < 114) playSurahAudio(currentAudioSurah + 1, $("reciterSelect").value);
+      });
+    } catch (e) {}
+  }
+
+  $("readerPlayBtn").addEventListener("click", () => {
+    if (currentSurahNum) playSurahAudio(currentSurahNum, $("reciterSelect").value);
+  });
+
+  $("readerDownloadAudioBtn").addEventListener("click", async () => {
+    if (!currentSurahNum) return;
+    const url = getSurahAudioUrl(currentSurahNum, $("reciterSelect").value);
+    try {
+      const cache = await caches.open("kg-coran-audio-v1");
+      showToast("Téléchargement audio en cours...");
+      await cache.add(url);
+      showToast("Audio téléchargé hors-ligne ✓");
+    } catch (e) {
+      showToast("Téléchargement audio impossible hors-ligne.");
+    }
+  });
+
+  $("audioPlayPauseBtn").addEventListener("click", () => {
+    if (audioEl.paused) audioEl.play().catch(() => {});
+    else audioEl.pause();
+  });
+
+  audioEl.addEventListener("play", () => { $("audioPlayPauseBtn").textContent = "⏸"; });
+  audioEl.addEventListener("pause", () => { $("audioPlayPauseBtn").textContent = "▶"; });
+  audioEl.addEventListener("ended", () => {
+    if (audioEl.loop) return;
+    if (currentAudioSurah && currentAudioSurah < 114) {
+      playSurahAudio(currentAudioSurah + 1, $("reciterSelect").value);
+    }
+  });
+
+  audioEl.addEventListener("timeupdate", () => {
+    if (audioEl.duration) {
+      $("audioSeek").value = String((audioEl.currentTime / audioEl.duration) * 100);
+    }
+  });
+
+  $("audioSeek").addEventListener("input", () => {
+    if (audioEl.duration) {
+      audioEl.currentTime = (Number($("audioSeek").value) / 100) * audioEl.duration;
+    }
+  });
+
+  $("audioSpeedSelect").addEventListener("change", () => {
+    audioEl.playbackRate = Number($("audioSpeedSelect").value) || 1;
+  });
+
+  $("audioLoopBtn").addEventListener("click", () => {
+    audioEl.loop = !audioEl.loop;
+    $("audioLoopBtn").style.borderColor = audioEl.loop ? "var(--gold)" : "var(--border)";
+    showToast(audioEl.loop ? "Répétition activée" : "Répétition désactivée");
+  });
+
+  $("audioCloseBtn").addEventListener("click", () => {
+    audioEl.pause();
+    audioBar.classList.add("hidden");
+    document.body.classList.remove("has-audio");
+  });
+
+  /* -------------------------------------------------------------------
+     Module Méthode 20 min / page
+     ------------------------------------------------------------------- */
+  const MEMO_STEPS = [
+    { name: "1. Écoute & compréhension", secs: 300 },
+    { name: "2. Répétition guidée", secs: 420 },
+    { name: "3. Récitation sans regarder", secs: 300 },
+    { name: "4. Consolidation finale", secs: 180 }
+  ];
+  const MEMO_TOTAL = 1200;
+  let memoRemaining = MEMO_TOTAL;
+  let memoInterval = null;
+  let memoCompleted = safeStorage.get("kgc_memo_pages", 0);
+
+  function updateMemoUI() {
+    const mins = String(Math.floor(memoRemaining / 60)).padStart(2, "0");
+    const secs = String(memoRemaining % 60).padStart(2, "0");
+    $("memoTimerDisplay").textContent = `${mins}:${secs}`;
+    const elapsed = MEMO_TOTAL - memoRemaining;
+    $("memoProgressFill").style.width = Math.min(100, (elapsed / MEMO_TOTAL) * 100) + "%";
+    $("memoCompletedBadge").textContent = `${memoCompleted} page${memoCompleted > 1 ? "s" : ""}`;
+
+    let acc = 0;
+    let activeIdx = 0;
+    $("memoStepList").innerHTML = MEMO_STEPS.map((st, idx) => {
+      const start = acc;
+      acc += st.secs;
+      const isAct = elapsed >= start && elapsed < acc;
+      if (isAct) activeIdx = idx;
+      return `<div class="step-row ${isAct ? "active" : ""}">
+        <span>${st.name}</span>
+        <span>${st.secs / 60} min</span>
+      </div>`;
+    }).join("");
+    $("memoStepTitle").textContent = MEMO_STEPS[activeIdx].name;
+  }
+
+  $("memoStartBtn").addEventListener("click", () => {
+    if (memoInterval) return;
+    memoInterval = setInterval(() => {
+      if (memoRemaining <= 0) {
+        clearInterval(memoInterval);
+        memoInterval = null;
+        memoCompleted += 1;
+        safeStorage.set("kgc_memo_pages", memoCompleted);
+        playSynthTone("chime");
+        showToast("MashaAllah ! Session de 20 min terminée 🎉");
+        updateMemoUI();
+        return;
+      }
+      memoRemaining -= 1;
+      updateMemoUI();
+    }, 1000);
+  });
+
+  $("memoPauseBtn").addEventListener("click", () => {
+    clearInterval(memoInterval);
+    memoInterval = null;
+  });
+
+  $("memoResetBtn").addEventListener("click", () => {
+    clearInterval(memoInterval);
+    memoInterval = null;
+    memoRemaining = MEMO_TOTAL;
+    updateMemoUI();
+  });
+
+  /* -------------------------------------------------------------------
+     Module Révision & Quiz aléatoire SANS répétition
+     ------------------------------------------------------------------- */
+  let revPool = safeStorage.get("kgc_rev_pool", []);
+  let revHistory = safeStorage.get("kgc_rev_history", []);
+  let lastDrawn = null;
+
+  function populateRevSelects() {
+    const opts = SURAHS.map((s) => `<option value="${s.number}">${s.number}. ${escapeHtml(s.name)}</option>`).join("");
+    $("revStartSurah").innerHTML = opts;
+    $("revEndSurah").innerHTML = opts;
+    $("revStartSurah").value = "1";
+    $("revEndSurah").value = "1";
+    updateRevBadge();
+  }
+
+  function buildRevisionPool() {
+    let s1 = Number($("revStartSurah").value);
+    let a1 = Math.max(1, Number($("revStartAyah").value) || 1);
+    let s2 = Number($("revEndSurah").value);
+    let a2 = Math.max(1, Number($("revEndAyah").value) || 1);
+
+    if (s1 > s2 || (s1 === s2 && a1 > a2)) {
+      const ts = s1; s1 = s2; s2 = ts;
+      const ta = a1; a1 = a2; a2 = ta;
+    }
+
+    const pool = [];
+    for (let s = s1; s <= s2; s++) {
+      const meta = SURAHS[s - 1];
+      const start = s === s1 ? Math.min(a1, meta.ayahs) : 1;
+      const end = s === s2 ? Math.min(a2, meta.ayahs) : meta.ayahs;
+      for (let a = start; a <= end; a++) {
+        pool.push({ s, a, name: meta.name });
+      }
+    }
+
+    // Mélange Fisher-Yates
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+    }
+
+    revPool = pool;
+    revHistory = [];
+    safeStorage.set("kgc_rev_pool", revPool);
+    safeStorage.set("kgc_rev_history", revHistory);
+    updateRevBadge();
+    showToast(`Session prête : ${revPool.length} questions uniques.`);
+  }
+
+  function updateRevBadge() {
+    $("revRemainingBadge").textContent = `${revPool.length} question${revPool.length > 1 ? "s" : ""} restante${revPool.length > 1 ? "s" : ""}`;
+    $("revHistoryBox").innerHTML = revHistory.length
+      ? "<strong>Déjà tirées :</strong> " + revHistory.slice(0, 6).map((h) => `${h.name} ${h.s}:${h.a}`).join(" • ")
+      : "";
+  }
+
+  $("revBuildPoolBtn").addEventListener("click", buildRevisionPool);
+  $("revDrawBtn").addEventListener("click", () => {
+    if (!revPool.length) {
+      $("revQuestionBox").innerHTML = "Intervalle terminé ou non généré. Cliquez sur <strong>Générer / Réinitialiser la session</strong>.";
+      return;
+    }
+    const item = revPool.pop();
+    const target = revPool.length ? revPool[Math.floor(Math.random() * Math.min(3, revPool.length))] : item;
+    lastDrawn = item;
+    revHistory.unshift(item);
+    safeStorage.set("kgc_rev_pool", revPool);
+    safeStorage.set("kgc_rev_history", revHistory);
+
+    const endText =
+      target.s === item.s && target.a > item.a
+        ? `jusqu'au verset <strong>${target.a}</strong>`
+        : `jusqu'à <strong>${escapeHtml(target.name)} ${target.s}:${target.a}</strong> (ou la suite du passage)`;
+
+    $("revQuestionBox").innerHTML = `Récitez à partir de <strong style="color:var(--gold-light);">${escapeHtml(item.name)} (${item.s}:${item.a})</strong> ${endText}.`;
+    updateRevBadge();
+  });
+
+  $("revOpenSurahBtn").addEventListener("click", () => {
+    if (lastDrawn) {
+      switchView("quran");
+      openSurah(lastDrawn.s);
+    }
+  });
+
+  /* -------------------------------------------------------------------
+     Module Jeux & Arabe coranique
+     ------------------------------------------------------------------- */
+  let gameMode = "meaning";
+  let gameScore = safeStorage.get("kgc_game_score", 0);
+  let gameCurrentAnswer = "";
+
+  function loadGameQuestion() {
+    $("gameScoreBadge").textContent = `Score : ${gameScore}`;
+    $("gameFeedback").textContent = "";
+
+    if (gameMode === "complete") {
+      const q = COMPLETE_VERSE_GAMES[Math.floor(Math.random() * COMPLETE_VERSE_GAMES.length)];
+      gameCurrentAnswer = q.answer;
+      $("gamePrompt").innerHTML = `<div class="daily-verse-ar">${q.q}</div><div style="font-size:12.5px;color:var(--text-muted);">Complétez le mot manquant</div>`;
+      renderGameOptions([...q.options].sort(() => Math.random() - 0.5), true);
+      return;
+    }
+
+    const w = DICTIONARY[Math.floor(Math.random() * DICTIONARY.length)];
+    if (gameMode === "meaning") {
+      gameCurrentAnswer = w.fr;
+      $("gamePrompt").innerHTML = `<div class="daily-verse-ar" style="font-size:36px;">${w.ar}</div><div style="color:var(--gold-light);font-weight:700;">${w.tr}</div>`;
+      const wrongs = DICTIONARY.filter((d) => d.fr !== w.fr).sort(() => Math.random() - 0.5).slice(0, 3).map((d) => d.fr);
+      renderGameOptions([w.fr, ...wrongs].sort(() => Math.random() - 0.5), false);
+    } else {
+      gameCurrentAnswer = w.root;
+      $("gamePrompt").innerHTML = `<div class="daily-verse-ar" style="font-size:36px;">${w.ar}</div><div style="color:var(--text-muted);font-size:13px;">Quelle est la racine trilitère de ce mot (${w.fr}) ?</div>`;
+      const wrongs = DICTIONARY.filter((d) => d.root !== w.root).sort(() => Math.random() - 0.5).slice(0, 3).map((d) => d.root);
+      renderGameOptions([w.root, ...wrongs].sort(() => Math.random() - 0.5), true);
+    }
+  }
+
+  function renderGameOptions(opts, arabicFont) {
+    $("gameOptions").innerHTML = opts
+      .map(
+        (o) => `<button class="btn" data-ans="${escapeHtml(o)}" style="${arabicFont ? "font-family:var(--font-arabic);font-size:20px;" : ""}" type="button">${escapeHtml(o)}</button>`
+      )
+      .join("");
+  }
+
+  $("gameOptions").addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    if (btn.dataset.ans === gameCurrentAnswer) {
+      gameScore += 10;
+      safeStorage.set("kgc_game_score", gameScore);
+      $("gameScoreBadge").textContent = `Score : ${gameScore}`;
+      $("gameFeedback").innerHTML = '<span style="color:#6ee7b7;">Bonne réponse ! +10 points ✓</span>';
+    } else {
+      $("gameFeedback").innerHTML = `<span style="color:#fca5a5;">Réponse attendue : ${escapeHtml(gameCurrentAnswer)}</span>`;
+    }
+  });
+
+  $("gameNextBtn").addEventListener("click", loadGameQuestion);
+  document.querySelectorAll("[data-gamemode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      gameMode = btn.dataset.gamemode;
+      document.querySelectorAll("[data-gamemode]").forEach((b) => b.classList.toggle("active", b === btn));
+      loadGameQuestion();
+    });
+  });
+
+  /* -------------------------------------------------------------------
+     Module Dictionnaire coranique
+     ------------------------------------------------------------------- */
+  let dictCat = "all";
+  function renderDictionary() {
+    const q = $("dictSearch").value.trim().toLowerCase();
+    const list = DICTIONARY.filter((d) => {
+      const mCat = dictCat === "all" || d.cat === dictCat;
+      const mQ = !q || d.fr.toLowerCase().includes(q) || d.tr.toLowerCase().includes(q) || d.ar.includes(q) || d.root.includes(q);
+      return mCat && mQ;
+    });
+
+    $("dictList").innerHTML = list
+      .map(
+        (d) => `<div class="dict-card">
+          <div class="dict-head">
+            <div>
+              <strong style="color:var(--gold-light);font-size:15px;">${escapeHtml(d.fr)}</strong>
+              <div style="font-size:12px;color:var(--text-muted);">${escapeHtml(d.tr)} • Racine : <strong>${d.root}</strong></div>
+            </div>
+            <div class="dict-ar">${d.ar}</div>
+          </div>
+          <div style="margin-top:6px;font-size:12.5px;color:var(--text-muted);direction:rtl;text-align:right;">${d.ex}</div>
+        </div>`
+      )
+      .join("");
+  }
+
+  $("dictSearch").addEventListener("input", renderDictionary);
+  document.querySelectorAll("[data-dcat]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      dictCat = btn.dataset.dcat;
+      document.querySelectorAll("[data-dcat]").forEach((b) => b.classList.toggle("active", b === btn));
+      renderDictionary();
+    });
+  });
+
+  /* -------------------------------------------------------------------
+     Module Ton, Rythme & Gamme (Microphone Web Audio API)
+     ------------------------------------------------------------------- */
+  let pitchStream = null;
+  let pitchCtx = null;
+  let pitchRaf = null;
+  const NOTES = ["Do", "Do#", "Ré", "Ré#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"];
+
+  function autoCorrelate(buf, sampleRate) {
+    let rms = 0;
+    for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
+    rms = Math.sqrt(rms / buf.length);
+    if (rms < 0.015) return { hz: -1, rms };
+
+    let bestOffset = -1;
+    let bestCorr = 0;
+    const maxOffset = Math.min(buf.length - 1, Math.floor(sampleRate / 70));
+    for (let offset = Math.floor(sampleRate / 700); offset < maxOffset; offset++) {
+      let corr = 0;
+      for (let i = 0; i < buf.length - offset; i++) {
+        corr += buf[i] * buf[i + offset];
+      }
+      if (corr > bestCorr) {
+        bestCorr = corr;
+        bestOffset = offset;
+      }
+    }
+    return bestOffset > 0 ? { hz: sampleRate / bestOffset, rms } : { hz: -1, rms };
+  }
+
+  function stopPitch() {
+    cancelAnimationFrame(pitchRaf);
+    if (pitchStream) pitchStream.getTracks().forEach((t) => t.stop());
+    if (pitchCtx) pitchCtx.close().catch(() => {});
+    pitchStream = null;
+    pitchCtx = null;
+    $("pitchStartBtn").classList.remove("hidden");
+    $("pitchStopBtn").classList.add("hidden");
+  }
+
+  $("pitchStartBtn").addEventListener("click", async () => {
+    try {
+      pitchStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      pitchCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = pitchCtx.createMediaStreamSource(pitchStream);
+      const analyser = pitchCtx.createAnalyser();
+      analyser.fftSize = 1024;
+      src.connect(analyser);
+
+      const buf = new Float32Array(analyser.fftSize);
+      const canvas = $("pitchCanvas");
+      const c = canvas.getContext("2d");
+
+      $("pitchStartBtn").classList.add("hidden");
+      $("pitchStopBtn").classList.remove("hidden");
+      $("pitchStatus").textContent = "Analyse vocale active — récitez pour suivre votre ton et rythme.";
+
+      const draw = () => {
+        analyser.getFloatTimeDomainData(buf);
+        const { hz, rms } = autoCorrelate(buf, pitchCtx.sampleRate);
+
+        c.fillStyle = "#03110c";
+        c.fillRect(0, 0, canvas.width, canvas.height);
+        c.strokeStyle = "#d4af37";
+        c.lineWidth = 2;
+        c.beginPath();
+        const slice = canvas.width / buf.length;
+        for (let i = 0; i < buf.length; i++) {
+          const y = (buf[i] * 0.45 + 0.5) * canvas.height;
+          if (i === 0) c.moveTo(0, y);
+          else c.lineTo(i * slice, y);
+        }
+        c.stroke();
+
+        if (hz > 0) {
+          const midi = Math.round(12 * Math.log2(hz / 440) + 69);
+          $("pitchHz").textContent = Math.round(hz) + " Hz";
+          $("pitchNote").textContent = NOTES[((midi % 12) + 12) % 12];
+        } else {
+          $("pitchHz").textContent = "-- Hz";
+          $("pitchNote").textContent = "--";
+        }
+        $("pitchRhythm").textContent = Math.min(100, Math.round(rms * 400)) + "%";
+        pitchRaf = requestAnimationFrame(draw);
+      };
+      draw();
+    } catch (e) {
+      $("pitchStatus").textContent = "Accès microphone refusé ou non disponible dans cet aperçu.";
+    }
+  });
+  $("pitchStopBtn").addEventListener("click", stopPitch);
+
+  /* -------------------------------------------------------------------
+     Module Azkar
+     ------------------------------------------------------------------- */
+  let azkarTab = "matin";
+  let azkarCounts = safeStorage.get("kgc_azkar_counts", {});
+
+  function renderAzkar() {
+    const items = AZKAR[azkarTab] || [];
+    $("azkarList").innerHTML = items
+      .map((a) => {
+        const cur = azkarCounts[a.id] || 0;
+        const done = cur >= a.target;
+        return `<div class="azkar-card">
+          <div class="card-title">
+            <span>${escapeHtml(a.title)}</span>
+            <span class="badge ${done ? "badge-ok" : ""}">${cur} / ${a.target}</span>
+          </div>
+          <p class="ayah-ar" style="font-size:24px;">${a.ar}</p>
+          <p class="ayah-fr" style="margin-bottom:10px;">${escapeHtml(a.fr)}</p>
+          <div class="row-wrap">
+            <button class="btn btn-primary btn-sm" data-ztap="${a.id}" data-zmax="${a.target}" type="button">+1 Compter</button>
+            <button class="btn btn-sm" data-zreset="${a.id}" type="button">↺</button>
+          </div>
+        </div>`;
+      })
+      .join("");
+  }
+
+  document.querySelectorAll("[data-azkar]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      azkarTab = btn.dataset.azkar;
+      document.querySelectorAll("[data-azkar]").forEach((b) => b.classList.toggle("active", b === btn));
+      renderAzkar();
+    });
+  });
+
+  $("azkarList").addEventListener("click", (e) => {
+    const tap = e.target.closest("[data-ztap]");
+    const rst = e.target.closest("[data-zreset]");
+    if (tap) {
+      const id = tap.dataset.ztap;
+      azkarCounts[id] = (azkarCounts[id] || 0) + 1;
+      safeStorage.set("kgc_azkar_counts", azkarCounts);
+      if (navigator.vibrate) navigator.vibrate(18);
+      renderAzkar();
+    } else if (rst) {
+      azkarCounts[rst.dataset.zreset] = 0;
+      safeStorage.set("kgc_azkar_counts", azkarCounts);
+      renderAzkar();
+    }
+  });
+
+  /* -------------------------------------------------------------------
+     Module Prières (Auto/Manuel) & Boussole Qibla
+     ------------------------------------------------------------------- */
+  const PRAYER_NAMES = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
+  let prayerCfg = safeStorage.get("kgc_prayer_cfg", {
+    mode: "auto",
+    lat: 9.537,
+    lng: -13.677,
+    tz: 0,
+    manual: { Fajr: "05:30", Dhuhr: "12:55", Asr: "16:20", Maghrib: "19:00", Isha: "20:15" },
+    notify: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true }
+  });
+
+  function calcQibla(lat, lng) {
+    const kaabaLat = (21.4225 * Math.PI) / 180;
+    const kaabaLng = (39.8262 * Math.PI) / 180;
+    const pLat = (lat * Math.PI) / 180;
+    const dLng = kaabaLng - (lng * Math.PI) / 180;
+    const y = Math.sin(dLng);
+    const x = Math.cos(pLat) * Math.tan(kaabaLat) - Math.sin(pLat) * Math.cos(dLng);
+    return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+  }
+
+  function toHHMM(hours) {
+    let h = ((hours % 24) + 24) % 24;
+    const hh = Math.floor(h);
+    const mm = Math.round((h - hh) * 60);
+    return `${String(hh).padStart(2, "0")}:${String(mm % 60).padStart(2, "0")}`;
+  }
+
+  function computeAutoPrayers(lat, lng, tz) {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), 0, 0);
+    const doy = Math.floor((now - start) / 86400000);
+    const B = (2 * Math.PI * (doy - 81)) / 365;
+    const eot = (9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B)) / 60;
+    const decl = (-23.45 * Math.cos((2 * Math.PI * (doy + 10)) / 365) * Math.PI) / 180;
+    const solarNoon = 12 + tz - lng / 15 - eot;
+    const latRad = (lat * Math.PI) / 180;
+
+    function hourAngle(deg) {
+      const cosH = (Math.sin((deg * Math.PI) / 180) - Math.sin(latRad) * Math.sin(decl)) / (Math.cos(latRad) * Math.cos(decl));
+      if (cosH > 1 || cosH < -1) return 6;
+      return (Math.acos(cosH) * 180) / Math.PI / 15;
+    }
+
+    const sunsetH = hourAngle(-0.833);
+    const fajrH = hourAngle(-18);
+    const ishaH = hourAngle(-17);
+    const asrAlt = (Math.atan(1 / (1 + Math.tan(Math.abs(latRad - decl)))) * 180) / Math.PI;
+    const asrH = hourAngle(asrAlt);
+
+    return {
+      Fajr: toHHMM(solarNoon - fajrH),
+      Dhuhr: toHHMM(solarNoon + 0.03),
+      Asr: toHHMM(solarNoon + asrH),
+      Maghrib: toHHMM(solarNoon + sunsetH),
+      Isha: toHHMM(solarNoon + ishaH)
+    };
+  }
+
+  function getActivePrayers() {
+    return prayerCfg.mode === "manual"
+      ? prayerCfg.manual
+      : computeAutoPrayers(prayerCfg.lat, prayerCfg.lng, prayerCfg.tz);
+  }
+
+  function renderPrayers() {
+    const times = getActivePrayers();
+    const now = new Date();
+    const nowMins = now.getHours() * 60 + now.getMinutes();
+
+    let nextName = "Fajr";
+    let nextTime = times.Fajr;
+    let minDiff = 9999;
+
+    PRAYER_NAMES.forEach((n) => {
+      const [h, m] = times[n].split(":").map(Number);
+      let diff = h * 60 + m - nowMins;
+      if (diff <= 0) diff += 1440;
+      if (diff < minDiff) {
+        minDiff = diff;
+        nextName = n;
+        nextTime = times[n];
 }
+    });
 
-listEl.addEventListener("click", (e) => {
-  const card = e.target.closest(".surah-card");
-  if (!card) return;
-  const reads = loadCount() + 1;
-  try { localStorage.setItem("kg_reads", String(reads)); } catch (err) {}
-  console.log("Sourate ouverte :", card.dataset.name, "(lectures:", reads, ")", "# Kele-GN #");
-});
+    $("homeNextPrayerName").textContent = nextName;
+    $("homeNextPrayerTime").textContent = nextTime;
+    $("homeNextPrayerCountdown").textContent = `dans ${Math.floor(minDiff / 60)}h ${minDiff % 60}min`;
 
-searchEl.addEventListener("input", (e) => render(e.target.value));
-console.log("KG Coran initialisé — # Kele-GN #");
-render();
+    $("prayerModeAuto").classList.toggle("active", prayerCfg.mode === "auto");
+    $("prayerModeManual").classList.toggle("active", prayerCfg.mode === "manual");
+    $("prayerAutoControls").classList.toggle("hidden", prayerCfg.mode === "manual");
+
+    $("prayerList").innerHTML = PRAYER_NAMES.map((n) => {
+      const isNext = n === nextName;
+      const control =
+        prayerCfg.mode === "manual"
+          ? `<input class="input" style="width:105px;padding:6px 8px;" type="time" data-pmanual="${n}" value="${times[n]}">`
+          : `<strong style="color:var(--gold-light);font-size:16px;">${times[n]}</strong>`;
+      return `<div class="prayer-row ${isNext ? "next" : ""}">
+        <div>
+          <strong>${n}</strong>
+          ${isNext ? '<span class="badge badge-ok" style="margin-left:6px;">Prochaine</span>' : ""}
+        </div>
+        <div class="row-wrap">${control}</div>
+      </div>`;
+    }).join("");
+
+    const qAngle = Math.round(calcQibla(prayerCfg.lat, prayerCfg.lng));
+    $("qiblaAngleBadge").textContent = `${qAngle}°`;
+    $("qiblaNeedle").setAttribute("transform", `rotate(${qAngle} 110 110)`);
+  }
+
+  $("prayerModeAuto").addEventListener("click", () => {
+    prayerCfg.mode = "auto";
+    safeStorage.set("kgc_prayer_cfg", prayerCfg);
+    renderPrayers();
+  });
+  $("prayerModeManual").addEventListener("click", () => {
+    prayerCfg.mode = "manual";
+    safeStorage.set("kgc_prayer_cfg", prayerCfg);
+    renderPrayers();
+  });
+  $("cityPresetSelect").addEventListener("change", () => {
+    const [lat, lng, tz] = $("cityPresetSelect").value.split(",").map(Number);
+    prayerCfg.lat = lat; prayerCfg.lng = lng; prayerCfg.tz = tz;
+    safeStorage.set("kgc_prayer_cfg", prayerCfg);
+    renderPrayers();
+  });
+  $("prayerList").addEventListener("change", (e) => {
+    if (e.target.dataset.pmanual) {
+      prayerCfg.manual[e.target.dataset.pmanual] = e.target.value;
+      safeStorage.set("kgc_prayer_cfg", prayerCfg);
+      renderPrayers();
+    }
+  });
+  $("gpsLocateBtn").addEventListener("click", () => {
+    if (!navigator.geolocation) return showToast("GPS non disponible.");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        prayerCfg.lat = pos.coords.latitude;
+        prayerCfg.lng = pos.coords.longitude;
+        prayerCfg.tz = -new Date().getTimezoneOffset() / 60;
+        safeStorage.set("kgc_prayer_cfg", prayerCfg);
+        renderPrayers();
+        showToast("Position mise à jour ✓");
+      },
+      () => showToast("Impossible d'obtenir la position GPS.")
+    );
+  });
+
+  $("enableCompassBtn").addEventListener("click", () => {
+    const qBase = calcQibla(prayerCfg.lat, prayerCfg.lng);
+    const handler = (ev) => {
+      const heading = ev.webkitCompassHeading ?? (ev.alpha != null ? 360 - ev.alpha : null);
+      if (heading != null) {
+        const rot = (qBase - heading + 360) % 360;
+        $("qiblaNeedle").setAttribute("transform", `rotate(${rot} 110 110)`);
+        $("qiblaStatus").textContent = `Boussole active — cap Qibla : ${Math.round(qBase)}°`;
+      }
+    };
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+      DeviceOrientationEvent.requestPermission().then((st) => {
+        if (st === "granted") window.addEventListener("deviceorientation", handler);
+      }).catch(() => {});
+    } else {
+      window.addEventListener("deviceorientation", handler);
+      showToast("Boussole activée (si capteur présent).");
+    }
+  });
+
+  /* -------------------------------------------------------------------
+     Module Alarmes & Alarme Sommeil/Réveil avec Chapelet OBLIGATOIRE
+     ------------------------------------------------------------------- */
+  let customTones = safeStorage.get("kgc_custom_tones", []);
+  let alarms = safeStorage.get("kgc_alarms", []);
+  let sleepAlarmState = safeStorage.get("kgc_sleep_alarm", { sleepAt: null, wakeTime: null, azkarId: "n1", target: 33, toneId: "builtin:chime" });
+  let ringCtx = null;
+  let ringTimer = null;
+  let activeTasbihCount = 0;
+  let activeTasbihTarget = 33;
+
+  function getAllTones() {
+    return [...BUILTIN_TONES, ...customTones];
+  }
+
+  function populateAlarmSelectors() {
+    const toneOpts = getAllTones().map((t) => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.label)}</option>`).join("");
+    $("sleepToneSelect").innerHTML = toneOpts;
+    $("newAlarmTone").innerHTML = toneOpts;
+
+    const allAz = [...AZKAR.matin, ...AZKAR.soir, ...AZKAR.sommeil];
+    $("mandatoryAzkarSelect").innerHTML = allAz.map((a) => `<option value="${a.id}">${escapeHtml(a.title)}</option>`).join("");
+    $("mandatoryAzkarSelect").value = sleepAlarmState.azkarId || "n1";
+  }
+
+  function playSynthTone(type) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = type === "fajr" ? "triangle" : "sine";
+      osc.frequency.value = type === "fajr" ? 523.25 : type === "zen" ? 396 : 659.25;
+      gain.gain.setValueAtTime(0.18, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.85);
+    } catch (e) {}
+  }
+
+  function startAlarmRinging(toneId) {
+    stopAlarmRinging();
+    if (toneId && toneId.startsWith("builtin:")) {
+      const kind = toneId.split(":")[1];
+      playSynthTone(kind);
+      ringTimer = setInterval(() => playSynthTone(kind), 1300);
+    } else if (toneId && toneId.startsWith("surah:")) {
+      const sNum = Number(toneId.split(":")[1]);
+      audioEl.src = getSurahAudioUrl(sNum, "ar.alafasy");
+      audioEl.loop = true;
+      audioEl.play().catch(() => {
+        ringTimer = setInterval(() => playSynthTone("chime"), 1300);
+      });
+    } else if (toneId && toneId.startsWith("url:")) {
+      audioEl.src = toneId.slice(4);
+      audioEl.loop = true;
+      audioEl.play().catch(() => {
+        ringTimer = setInterval(() => playSynthTone("chime"), 1300);
+      });
+    } else {
+      playSynthTone("chime");
+      ringTimer = setInterval(() => playSynthTone("chime"), 1300);
+    }
+  }
+
+  function stopAlarmRinging() {
+    clearInterval(ringTimer);
+    ringTimer = null;
+    if (audioEl.loop) {
+      audioEl.pause();
+      audioEl.loop = false;
+    }
+  }
+
+  function triggerTasbihAlarm(title, azkarId, target, toneId) {
+    const allAz = [...AZKAR.matin, ...AZKAR.soir, ...AZKAR.sommeil];
+    const az = allAz.find((a) => a.id === azkarId) || allAz[0];
+    activeTasbihCount = 0;
+    activeTasbihTarget = Math.max(1, Number(target) || 33);
+
+    $("tasbihAlarmTitle").textContent = title;
+    $("tasbihAlarmAzkarAr").textContent = az.ar;
+    $("tasbihAlarmAzkarFr").textContent = az.fr;
+    $("tasbihCount").textContent = "0";
+    $("tasbihTarget").textContent = `/ ${activeTasbihTarget}`;
+    $("tasbihAlarmOverlay").classList.remove("hidden");
+
+    startAlarmRinging(toneId);
+  }
+
+  $("tasbihTapBtn").addEventListener("click", () => {
+    activeTasbihCount += 1;
+    $("tasbihCount").textContent = String(activeTasbihCount);
+    if (navigator.vibrate) navigator.vibrate(25);
+    if (activeTasbihCount >= activeTasbihTarget) {
+      stopAlarmRinging();
+      $("tasbihAlarmOverlay").classList.add("hidden");
+      showToast("Alarme arrêtée — Qu'Allah accepte vos Azkar ✓");
+    }
+  });
+
+  $("startSleepCountdownBtn").addEventListener("click", () => {
+    const mins = Math.max(1, Number($("sleepMinutes").value) || 30);
+    sleepAlarmState.sleepAt = Date.now() + mins * 60000;
+    sleepAlarmState.azkarId = $("mandatoryAzkarSelect").value;
+    sleepAlarmState.target = Math.max(1, Number($("mandatoryCountInput").value) || 33);
+    sleepAlarmState.toneId = $("sleepToneSelect").value;
+    safeStorage.set("kgc_sleep_alarm", sleepAlarmState);
+    $("sleepCountdownStatus").classList.remove("hidden");
+    $("sleepCountdownStatus").textContent = `Compte à rebours sommeil activé (${mins} min).`;
+    showToast(`Alarme sommeil dans ${mins} min`);
+  });
+
+  $("armWakeAlarmBtn").addEventListener("click", () => {
+    sleepAlarmState.wakeTime = $("wakeTimeInput").value;
+    sleepAlarmState.azkarId = $("mandatoryAzkarSelect").value;
+    sleepAlarmState.target = Math.max(1, Number($("mandatoryCountInput").value) || 33);
+    sleepAlarmState.toneId = $("sleepToneSelect").value;
+    safeStorage.set("kgc_sleep_alarm", sleepAlarmState);
+    $("sleepCountdownStatus").classList.remove("hidden");
+    $("sleepCountdownStatus").textContent = `Réveil obligatoire armé pour ${sleepAlarmState.wakeTime} (${sleepAlarmState.target}× Azkar).`;
+    showToast(`Réveil armé à ${sleepAlarmState.wakeTime}`);
+  });
+
+  $("testTasbihAlarmBtn").addEventListener("click", () => {
+    triggerTasbihAlarm(
+      "Alarme Azkar (Test)",
+      $("mandatoryAzkarSelect").value,
+      Number($("mandatoryCountInput").value) || 5,
+      $("sleepToneSelect").value
+    );
+  });
+
+  $("localAudioUpload").addEventListener("change", (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const url = URL.createObjectURL(f);
+    customTones.push({ id: "url:" + url, label: "📱 " + f.name });
+    populateAlarmSelectors();
+    showToast("Fichier audio ajouté aux sonneries ✓");
+  });
+
+  $("addCustomToneBtn").addEventListener("click", () => {
+    const url = $("customToneUrl").value.trim();
+    if (!url) return;
+    customTones.push({ id: "url:" + url, label: "🌐 " + url.split("/").pop().slice(0, 28) });
+    safeStorage.set("kgc_custom_tones", customTones);
+    $("customToneUrl").value = "";
+    populateAlarmSelectors();
+    showToast("Sonnerie ajoutée ✓");
+  });
+
+  function renderAlarmsList() {
+    $("alarmsList").innerHTML = alarms.length
+      ? alarms
+          .map(
+            (a) => `<div class="prayer-row">
+              <div>
+                <strong>${escapeHtml(a.label)}</strong>
+                <div style="font-size:11.5px;color:var(--text-muted);">${a.time} • ${escapeHtml(a.toneLabel || a.toneId)}</div>
+              </div>
+              <button class="btn btn-danger btn-sm" data-delalarm="${a.id}" type="button">✕</button>
+            </div>`
+          )
+          .join("")
+      : '<div style="font-size:12.5px;color:var(--text-muted);">Aucune alarme personnalisée.</div>';
+  }
+
+  $("addAlarmBtn").addEventListener("click", () => {
+    const label = $("newAlarmLabel").value.trim() || "Rappel Coran";
+    const time = $("newAlarmTime").value || "21:00";
+    const toneId = $("newAlarmTone").value;
+    const tone = getAllTones().find((t) => t.id === toneId);
+    alarms.push({ id: String(Date.now()), label, time, toneId, toneLabel: tone ? tone.label : "" });
+    safeStorage.set("kgc_alarms", alarms);
+    $("newAlarmLabel").value = "";
+    renderAlarmsList();
+    showToast("Alarme ajoutée ✓");
+  });
+
+  $("alarmsList").addEventListener("click", (e) => {
+    const del = e.target.closest("[data-delalarm]");
+    if (!del) return;
+    alarms = alarms.filter((a) => a.id !== del.dataset.delalarm);
+    safeStorage.set("kgc_alarms", alarms);
+    renderAlarmsList();
+  });
+
+  // Vérification périodique des alarmes (chaque seconde)
+  let lastTriggeredMin = "";
+  setInterval(() => {
+    const now = new Date();
+    const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+    if (sleepAlarmState.sleepAt && Date.now() >= sleepAlarmState.sleepAt) {
+      sleepAlarmState.sleepAt = null;
+      safeStorage.set("kgc_sleep_alarm", sleepAlarmState);
+      $("sleepCountdownStatus").classList.add("hidden");
+      triggerTasbihAlarm("Alarme Sommeil — Azkar", sleepAlarmState.azkarId, sleepAlarmState.target, sleepAlarmState.toneId);
+    }
+
+    if (hhmm !== lastTriggeredMin) {
+      if (sleepAlarmState.wakeTime === hhmm) {
+        lastTriggeredMin = hhmm;
+        triggerTasbihAlarm("Alarme Réveil — Azkar", sleepAlarmState.azkarId, sleepAlarmState.target, sleepAlarmState.toneId);
+      }
+      const due = alarms.find((a) => a.time === hhmm);
+      if (due) {
+        lastTriggeredMin = hhmm;
+        triggerTasbihAlarm(due.label, "m1", 3, due.toneId);
+      }
+    }
+  }, 1000);
+
+  /* -------------------------------------------------------------------
+     Module Journal / Bloc-notes multi-chapitres
+     ------------------------------------------------------------------- */
+  let notes = safeStorage.get("kgc_notes", [
+    { id: "n-1", title: "Mes objectifs de mémorisation", body: "Objectif : 1 page par jour avec la méthode 20 min.\n# Kele-GN #", updated: new Date().toLocaleString("fr-FR") }
+  ]);
+  let activeNoteId = notes[0].id;
+
+  function renderNotesUI() {
+    $("noteSelect").innerHTML = notes.map((n) => `<option value="${n.id}">${escapeHtml(n.title)}</option>`).join("");
+    const active = notes.find((n) => n.id === activeNoteId) || notes[0];
+    if (!active) return;
+    activeNoteId = active.id;
+    $("noteSelect").value = active.id;
+    $("noteTitleInput").value = active.title;
+    $("noteBodyInput").value = active.body;
+    $("noteSavedMeta").textContent = `Dernière sauvegarde : ${active.updated}`;
+  }
+
+  $("noteSelect").addEventListener("change", () => {
+    activeNoteId = $("noteSelect").value;
+    renderNotesUI();
+  });
+
+  $("newNoteBtn").addEventListener("click", () => {
+    const id = "n-" + Date.now();
+    notes.push({ id, title: "Nouvelle page " + (notes.length + 1), body: "", updated: new Date().toLocaleString("fr-FR") });
+    activeNoteId = id;
+    safeStorage.set("kgc_notes", notes);
+    renderNotesUI();
+  });
+
+  $("saveNoteBtn").addEventListener("click", () => {
+    const n = notes.find((x) => x.id === activeNoteId);
+    if (!n) return;
+    n.title = $("noteTitleInput").value.trim() || "Sans titre";
+    n.body = $("noteBodyInput").value;
+    n.updated = new Date().toLocaleString("fr-FR");
+    safeStorage.set("kgc_notes", notes);
+    renderNotesUI();
+    showToast("Page sauvegardée ✓");
+  });
+
+  $("deleteNoteBtn").addEventListener("click", () => {
+    if (notes.length <= 1) return showToast("Conservez au moins une page.");
+    notes = notes.filter((x) => x.id !== activeNoteId);
+    activeNoteId = notes[0].id;
+    safeStorage.set("kgc_notes", notes);
+    renderNotesUI();
+  });
+
+  $("exportNoteBtn").addEventListener("click", () => {
+    const n = notes.find((x) => x.id === activeNoteId);
+    if (!n) return;
+    const blob = new Blob([`${n.title}\n\n${n.body}\n\n— KG-Coran ${APP_SIGNATURE}`], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "kg-coran-note.txt";
+    a.click();
+  });
+
+  /* -------------------------------------------------------------------
+     Module Verrouillage & Sécurité (Code de réinitialisation UNIQUE)
+     ------------------------------------------------------------------- */
+  let secCfg = safeStorage.get("kgc_security", { enabled: false, mode: "pin", pinHash: "", resetHash: "" });
+
+  async function sha256(text) {
+    const data = new TextEncoder().encode(text);
+    const hash = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function generateUniqueResetCode() {
+    const bytes = new Uint8Array(6);
+    crypto.getRandomValues(bytes);
+    const hex = Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+    return `KGC-${hex.slice(0, 4)}-${hex.slice(4, 8)}-${hex.slice(8, 12)}`;
+  }
+
+  function updateSecurityUI() {
+    $("secStatusBadge").textContent = secCfg.enabled ? "Activé" : "Désactivé";
+    $("secStatusBadge").className = "badge " + (secCfg.enabled ? "badge-ok" : "");
+    $("secLockNowBtn").classList.toggle("hidden", !secCfg.enabled);
+    $("secDisableBtn").classList.toggle("hidden", !secCfg.enabled);
+    $("unlockBioBtn").classList.toggle("hidden", !(secCfg.enabled && secCfg.mode === "biometric"));
+  }
+
+  $("secEnableBtn").addEventListener("click", async () => {
+    const pin = $("secPinInput").value.trim();
+    if (pin.length < 4) return showToast("Choisissez un mot de passe d'au moins 4 caractères.");
+
+    const resetCode = generateUniqueResetCode();
+    secCfg = {
+      enabled: true,
+      mode: $("secModeSelect").value,
+      pinHash: await sha256(pin),
+      resetHash: await sha256(resetCode)
+    };
+    safeStorage.set("kgc_security", secCfg);
+    $("secPinInput").value = "";
+    updateSecurityUI();
+
+    // Afficher le code de réinitialisation UNIQUE une seule fois
+    $("resetCodeValue").textContent = resetCode;
+    $("confirmResetCodeCheck").checked = false;
+    $("closeResetCodeModalBtn").disabled = true;
+    $("resetCodeModal").classList.remove("hidden");
+  });
+
+  $("confirmResetCodeCheck").addEventListener("change", (e) => {
+    $("closeResetCodeModalBtn").disabled = !e.target.checked;
+  });
+
+  $("copyResetCodeBtn").addEventListener("click", () => {
+    const code = $("resetCodeValue").textContent;
+    if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+    showToast("Code copié !");
+  });
+
+  $("closeResetCodeModalBtn").addEventListener("click", () => {
+    $("resetCodeModal").classList.add("hidden");
+    $("resetCodeValue").textContent = "";
+    showToast("Protection activée ✓");
+  });
+
+  $("secLockNowBtn").addEventListener("click", () => $("lockOverlay").classList.remove("hidden"));
+  $("secDisableBtn").addEventListener("click", () => {
+    secCfg = { enabled: false, mode: "pin", pinHash: "", resetHash: "" };
+    safeStorage.set("kgc_security", secCfg);
+    updateSecurityUI();
+    showToast("Verrouillage désactivé.");
+  });
+
+  $("unlockBtn").addEventListener("click", async () => {
+    const h = await sha256($("unlockPinInput").value.trim());
+    if (h === secCfg.pinHash) {
+      $("lockOverlay").classList.add("hidden");
+      $("unlockPinInput").value = "";
+      $("unlockError").textContent = "";
+    } else {
+      $("unlockError").textContent = "Mot de passe incorrect.";
+    }
+  });
+
+  $("forgotPinBtn").addEventListener("click", async () => {
+    const code = $("unlockPinInput").value.trim().toUpperCase();
+    if (!code) {
+      $("unlockError").textContent = "Saisissez votre code unique (KGC-XXXX-XXXX-XXXX) ci-dessus puis appuyez ici.";
+      return;
+    }
+    if ((await sha256(code)) === secCfg.resetHash) {
+      secCfg.enabled = false;
+      safeStorage.set("kgc_security", secCfg);
+      $("lockOverlay").classList.add("hidden");
+      updateSecurityUI();
+      showToast("Accès réinitialisé via votre code unique ✓");
+    } else {
+      $("unlockError").textContent = "Code de réinitialisation invalide.";
+    }
+  });
+
+  $("unlockBioBtn").addEventListener("click", () => {
+    $("unlockError").textContent = "Biométrie matérielle complète disponible dans l'APK natif Android (plugin BiometricPrompt). Utilisez votre mot de passe ici.";
+  });
+
+  /* -------------------------------------------------------------------
+     Paramètres & Export
+     ------------------------------------------------------------------- */
+  $("clearOfflineBtn").addEventListener("click", async () => {
+    offlineTexts = {};
+    safeStorage.remove("kgc_offline_texts");
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+    }
+    renderSurahList();
+    showToast("Caches hors-ligne vidés.");
+  });
+
+  $("exportAllDataBtn").addEventListener("click", () => {
+    const data = {
+      app: "KG-Coran",
+      appId: APP_ID,
+      signature: APP_SIGNATURE,
+      favorites,
+      memoCompleted,
+      notes,
+      alarms,
+      azkarCounts
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "kg-coran-backup.json";
+    a.click();
+  });
+
+  /* -------------------------------------------------------------------
+     Initialisation & Service Worker
+     ------------------------------------------------------------------- */
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+
+  renderHomeInfo();
+  populateReciters();
+  renderSurahList();
+  updateMemoUI();
+  populateRevSelects();
+  loadGameQuestion();
+  renderDictionary();
+  renderAzkar();
+  renderPrayers();
+  populateAlarmSelectors();
+  renderAlarmsList();
+  renderNotesUI();
+  updateSecurityUI();
+
+  if (secCfg.enabled) {
+    $("lockOverlay").classList.remove("hidden");
+  }
+
+  console.log("KG-Coran prêt — 114 sourates —", APP_SIGNATURE);
+})();
