@@ -1,6 +1,6 @@
-# Kele-GN Studio — `# Kele-GN #`
+# Kele-GN Apps — `# Kele-GN #`
 
-Environnement de développement **100 % sur smartphone Android**, **gratuit**, et centralisé dans un **dépôt GitHub unique** (`kele224/kele-gn-studio`, branche `main`) pour créer, tester, corriger et compiler des applications **Web/PWA** et **Android (APK)**.
+Dépôt GitHub unique (`kele224/kele-gn-studio`, branche `main`) destiné à héberger et compiler toutes les applications créées avec **Kele-GN Studio** (qui reste installé en local sur smartphone Android et envoie uniquement le code ici).
 
 > Signature obligatoire : **`# Kele-GN #`**
 
@@ -9,12 +9,11 @@ Environnement de développement **100 % sur smartphone Android**, **gratuit**, e
 ```text
 kele224/kele-gn-studio/
 ├── README.md
-├── studio/
-│   └── index.html              # Studio autonome (4 onglets, hors-ligne)
+├── .gitignore
 ├── .github/
 │   └── workflows/
-│       ├── build-capacitor.yml # HTML / CSS / JS → APK Android (Capacitor)
-│       └── build-flutter.yml   # Dart / Flutter → APK Android
+│       ├── build-capacitor.yml   # HTML / CSS / JS → APK Android (Capacitor)
+│       └── build-flutter.yml     # Dart / Flutter → APK Android
 └── apps/
-    ├── kg-coran/               # Application exemple (PWA)
-    └── <autre-application>/    # Une nouvelle app = un nouveau dossier
+    ├── kg-coran/                 # Application 1
+    └── <autre-application>/      # Une nouvelle app = un nouveau dossier
