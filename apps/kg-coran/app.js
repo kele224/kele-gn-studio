@@ -214,13 +214,18 @@
     ]
   };
 
-  /* Récitateurs maîtres du Tajwid (CDN gratuit Islamic Network) */
+  /* Récitateurs maîtres du Tajwid (identifiants & bitrates officiels Al Quran Cloud CDN) */
   const RECITERS = [
-    { id: "ar.alafasy", name: "Mishary Rashid Alafasy" },
-    { id: "ar.husary", name: "Mahmoud Khalil Al-Husary (Tajwid)" },
-    { id: "ar.minshawi", name: "Muhammad Siddiq Al-Minshawi" },
-    { id: "ar.abdurrahmaansudais", name: "Abdur-Rahman As-Sudais" },
-    { id: "ar.abdulbasitmurattal", name: "Abdul Basit Abdus Samad" }
+    { id: "ar.alafasy", name: "Mishary Rashid Alafasy (Murattal)", kbps: 128 },
+    { id: "ar.husary", name: "Mahmoud Khalil Al-Husary (Murattal)", kbps: 128 },
+    { id: "ar.minshawi", name: "Muhammad Siddiq Al-Minshawi (Murattal)", kbps: 128 },
+    { id: "ar.minshawimujawwad", name: "Al-Minshawi (Mujawwad — Tajwid)", kbps: 64 },
+    { id: "ar.sudais", name: "Abdur-Rahman As-Sudais", kbps: 192 },
+    { id: "ar.shuraim", name: "Saud Al-Shuraim", kbps: 128 },
+    { id: "ar.abdulbasit", name: "Abdul Basit Abdus Samad (Murattal)", kbps: 192 },
+    { id: "ar.abdulbasitmujawwad", name: "Abdul Basit (Mujawwad — Tajwid)", kbps: 192 },
+    { id: "ar.hudhaify", name: "Ali Al-Hudhaify", kbps: 128 },
+    { id: "ar.ajamy", name: "Ahmed ibn Ali Al-Ajamy", kbps: 128 }
   ];
 
   /* Dictionnaire des mots du Coran (arabe coranique) */
@@ -493,7 +498,10 @@
         .map(
           (v, idx) => `<div class="ayah-card ${modeClass}" data-ayah="${idx + 1}">
             <div class="ayah-top">
-              <span class="badge">${num}:${idx + 1}</span>
+              <div class="row-wrap" style="gap:6px;">
+                <span class="badge">${num}:${idx + 1}</span>
+                <button class="btn btn-sm" style="padding:3px 8px;font-size:11px;" data-playayah="${idx + 1}" type="button" title="Écouter & répéter ce verset">▶ Verset</button>
+              </div>
               ${readMode === "memo" ? '<span style="font-size:11px;color:var(--text-muted);">Toucher pour révéler</span>' : ""}
             </div>
             <p class="ayah-ar">${escapeHtml(v[0])}</p>
@@ -518,6 +526,10 @@
     $("quranBackToList").classList.remove("hidden");
     $("readerTitle").textContent = `${meta.number}. ${meta.name}`;
     $("readerMeta").textContent = `${meta.arabic} • ${meta.revelation} • ${meta.ayahs} versets`;
+    $("repStartAyah").value = "1";
+    $("repStartAyah").max = String(meta.ayahs);
+    $("repEndAyah").value = String(meta.ayahs);
+    $("repEndAyah").max = String(meta.ayahs);
     updateReaderFavBtn();
 
     const status = $("readerStatus");
@@ -584,6 +596,14 @@
   });
 
   $("readerVerses").addEventListener("click", (e) => {
+    const playBtn = e.target.closest("[data-playayah]");
+    if (playBtn && currentSurahNum) {
+      e.stopPropagation();
+      const ayahNum = Number(playBtn.dataset.playayah);
+      const repPer = Math.max(1, Number($("repPerAyah").value) || 1);
+      startAyahSequence(currentSurahNum, ayahNum, ayahNum, repPer, 1, $("reciterSelect").value);
+      return;
+    }
     const card = e.target.closest(".memorize-blur");
     if (card) card.classList.toggle("revealed");
   });
@@ -598,7 +618,7 @@
       renderSurahList();
     } catch (e) {
       showToast("Connexion requise pour sauvegarder.");
-}
+    }
   });
 
   $("homeResumeBtn").addEventListener("click", () => {
@@ -607,58 +627,174 @@
   });
 
   /* -------------------------------------------------------------------
-     Lecteur Audio Persistant (MediaSession écran verrouillé)
+     Lecteur Audio Persistant + Répétition verset & intervalle
+     (MediaSession écran verrouillé + bitrates officiels CDN)
      ------------------------------------------------------------------- */
   const audioEl = $("audioEl");
   const audioBar = $("audioBar");
   let currentAudioSurah = null;
+  let audioPositions = safeStorage.get("kgc_audio_pos", {});
+  let repeatState = null; // null = mode sourate complète, sinon mode verset par verset
+
+  function fmtTime(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return "00:00";
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+
+  function getReciterObj(reciterId) {
+    return RECITERS.find((r) => r.id === reciterId) || RECITERS[0];
+  }
+
+  function getGlobalAyah(surahNum, ayahNum) {
+    let g = 0;
+    for (let i = 0; i < surahNum - 1; i++) g += SURAHS[i].ayahs;
+    return g + ayahNum;
+  }
 
   function getSurahAudioUrl(num, reciterId) {
-    return `https://cdn.islamic.network/quran/audio-surah/128/${reciterId}/${num}.mp3`;
+    const rec = getReciterObj(reciterId);
+    return `https://cdn.islamic.network/quran/audio-surah/${rec.kbps}/${rec.id}/${num}.mp3`;
+  }
+
+  function getAyahAudioUrl(surahNum, ayahNum, reciterId) {
+    const rec = getReciterObj(reciterId);
+    const globalNum = getGlobalAyah(surahNum, ayahNum);
+    return `https://cdn.islamic.network/quran/audio/${rec.kbps}/${rec.id}/${globalNum}.mp3`;
+  }
+
+  function highlightActiveAyah(ayahNum) {
+    document.querySelectorAll("#readerVerses .ayah-card.playing").forEach((el) => el.classList.remove("playing"));
+    if (!ayahNum) return;
+    const card = document.querySelector(`#readerVerses .ayah-card[data-ayah="${ayahNum}"]`);
+    if (card) {
+      card.classList.add("playing");
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  function playCurrentRepeatAyah() {
+    if (!repeatState) return;
+    const { surahNum, curAyah, ayahRep, perAyah, rangeRep, totalRange, reciterId } = repeatState;
+    const meta = SURAHS[surahNum - 1];
+    const rec = getReciterObj(reciterId);
+
+    currentAudioSurah = surahNum;
+    audioEl.loop = false;
+    audioEl.src = getAyahAudioUrl(surahNum, curAyah, rec.id);
+    audioEl.playbackRate = Number($("audioSpeedSelect").value) || 1;
+    audioBar.classList.remove("hidden");
+    document.body.classList.add("has-audio");
+
+    $("audioTitle").textContent = `${meta.name} ${surahNum}:${curAyah} — Rep. ${ayahRep}/${perAyah}`;
+    $("audioSub").textContent = `${rec.name} • Passage ${rangeRep}/${totalRange}`;
+    highlightActiveAyah(curAyah);
+
+    audioEl.play().then(() => {
+      $("audioPlayPauseBtn").textContent = "⏸";
+      updateMediaSession(meta, rec, `Verset ${surahNum}:${curAyah} (${ayahRep}/${perAyah})`);
+    }).catch(() => {
+      showToast(`Audio indisponible pour ${rec.name} (vérifiez la connexion).`);
+    });
+  }
+
+  function startAyahSequence(surahNum, startAyah, endAyah, perAyah, totalRange, reciterId) {
+    const meta = SURAHS[surahNum - 1];
+    if (!meta) return;
+    let s = Math.max(1, Math.min(meta.ayahs, Number(startAyah) || 1));
+    let e = Math.max(1, Math.min(meta.ayahs, Number(endAyah) || meta.ayahs));
+    if (s > e) { const t = s; s = e; e = t; }
+
+    repeatState = {
+      surahNum,
+      startAyah: s,
+      endAyah: e,
+      curAyah: s,
+      ayahRep: 1,
+      perAyah: Math.max(1, Math.min(50, Number(perAyah) || 1)),
+      rangeRep: 1,
+      totalRange: Math.max(1, Math.min(50, Number(totalRange) || 1)),
+      reciterId
+    };
+    playCurrentRepeatAyah();
   }
 
   function playSurahAudio(num, reciterId) {
     const meta = SURAHS.find((s) => s.number === Number(num));
     if (!meta) return;
-    const rec = RECITERS.find((r) => r.id === reciterId) || RECITERS[0];
+    const rec = getReciterObj(reciterId);
+    repeatState = null;
+    highlightActiveAyah(null);
     currentAudioSurah = meta.number;
 
-    audioEl.src = getSurahAudioUrl(meta.number, rec.id);
+    const fullUrl = getSurahAudioUrl(meta.number, rec.id);
+    audioEl.src = fullUrl;
     audioEl.playbackRate = Number($("audioSpeedSelect").value) || 1;
     audioBar.classList.remove("hidden");
     document.body.classList.add("has-audio");
     $("audioTitle").textContent = `${meta.number}. ${meta.name} — ${meta.arabic}`;
     $("audioSub").textContent = rec.name;
 
+    const savedPos = Number(audioPositions[meta.number]) || 0;
+    const onMeta = () => {
+      if (!repeatState && savedPos > 3 && savedPos < (audioEl.duration || Infinity) - 3) {
+        audioEl.currentTime = savedPos;
+      }
+      audioEl.removeEventListener("loadedmetadata", onMeta);
+    };
+    audioEl.addEventListener("loadedmetadata", onMeta);
+
     audioEl.play().then(() => {
       $("audioPlayPauseBtn").textContent = "⏸";
       updateMediaSession(meta, rec);
     }).catch(() => {
-      showToast("Impossible de lancer l'audio (vérifiez la connexion).");
+      // Fallback automatique vers la lecture verset par verset si le MP3 complet échoue
+      showToast("Passage en lecture verset par verset...");
+      startAyahSequence(meta.number, 1, meta.ayahs, 1, 1, rec.id);
     });
   }
 
-  function updateMediaSession(meta, rec) {
+  function updateMediaSession(meta, rec, customSubtitle) {
     if (!("mediaSession" in navigator)) return;
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
-        title: `${meta.number}. ${meta.name}`,
+        title: customSubtitle ? `${meta.name} — ${customSubtitle}` : `${meta.number}. ${meta.name}`,
         artist: rec.name,
         album: "KG-Coran — # Kele-GN #"
       });
       navigator.mediaSession.setActionHandler("play", () => audioEl.play());
       navigator.mediaSession.setActionHandler("pause", () => audioEl.pause());
-      navigator.mediaSession.setActionHandler("previoustrack", () => {
-        if (currentAudioSurah > 1) playSurahAudio(currentAudioSurah - 1, $("reciterSelect").value);
-      });
-      navigator.mediaSession.setActionHandler("nexttrack", () => {
-        if (currentAudioSurah < 114) playSurahAudio(currentAudioSurah + 1, $("reciterSelect").value);
-      });
+      navigator.mediaSession.setActionHandler("previoustrack", () => $("audioPrevBtn").click());
+      navigator.mediaSession.setActionHandler("nexttrack", () => $("audioNextBtn").click());
     } catch (e) {}
   }
 
+  audioEl.addEventListener("error", () => {
+    // Si l'URL sourate complète échoue (ex. certains récitateurs), bascule automatiquement verset par verset
+    if (!repeatState && currentAudioSurah) {
+      const meta = SURAHS[currentAudioSurah - 1];
+      if (meta) {
+        showToast("Source sourate indisponible — bascule verset par verset.");
+        startAyahSequence(meta.number, 1, meta.ayahs, 1, 1, $("reciterSelect").value);
+      }
+    }
+  });
+
   $("readerPlayBtn").addEventListener("click", () => {
     if (currentSurahNum) playSurahAudio(currentSurahNum, $("reciterSelect").value);
+  });
+
+  $("readerPlayRepeatBtn").addEventListener("click", () => {
+    if (!currentSurahNum) return;
+    startAyahSequence(
+      currentSurahNum,
+      $("repStartAyah").value,
+      $("repEndAyah").value,
+      $("repPerAyah").value,
+      $("repRange").value,
+      $("reciterSelect").value
+    );
   });
 
   $("readerDownloadAudioBtn").addEventListener("click", async () => {
@@ -670,7 +806,37 @@
       await cache.add(url);
       showToast("Audio téléchargé hors-ligne ✓");
     } catch (e) {
-      showToast("Téléchargement audio impossible hors-ligne.");
+      showToast("Téléchargement audio impossible (essayez un autre récitateur ou vérifiez la connexion).");
+    }
+  });
+
+  $("audioPrevBtn").addEventListener("click", () => {
+    if (repeatState) {
+      if (repeatState.curAyah > repeatState.startAyah) {
+        repeatState.curAyah -= 1;
+        repeatState.ayahRep = 1;
+      }
+      playCurrentRepeatAyah();
+      return;
+    }
+    if (currentAudioSurah && currentAudioSurah > 1) {
+      playSurahAudio(currentAudioSurah - 1, $("reciterSelect").value);
+    }
+  });
+
+  $("audioNextBtn").addEventListener("click", () => {
+    if (repeatState) {
+      if (repeatState.curAyah < repeatState.endAyah) {
+        repeatState.curAyah += 1;
+        repeatState.ayahRep = 1;
+        playCurrentRepeatAyah();
+      } else {
+        showToast("Fin de l'intervalle.");
+      }
+      return;
+    }
+    if (currentAudioSurah && currentAudioSurah < 114) {
+      playSurahAudio(currentAudioSurah + 1, $("reciterSelect").value);
     }
   });
 
@@ -682,15 +848,47 @@
   audioEl.addEventListener("play", () => { $("audioPlayPauseBtn").textContent = "⏸"; });
   audioEl.addEventListener("pause", () => { $("audioPlayPauseBtn").textContent = "▶"; });
   audioEl.addEventListener("ended", () => {
+    if (repeatState) {
+      if (repeatState.ayahRep < repeatState.perAyah) {
+        repeatState.ayahRep += 1;
+        playCurrentRepeatAyah();
+      } else if (repeatState.curAyah < repeatState.endAyah) {
+        repeatState.curAyah += 1;
+        repeatState.ayahRep = 1;
+        playCurrentRepeatAyah();
+      } else if (repeatState.rangeRep < repeatState.totalRange) {
+        repeatState.rangeRep += 1;
+        repeatState.curAyah = repeatState.startAyah;
+        repeatState.ayahRep = 1;
+        playCurrentRepeatAyah();
+      } else {
+        repeatState = null;
+        highlightActiveAyah(null);
+        showToast("Répétition terminée — MashaAllah ✓");
+      }
+      return;
+    }
+
+    if (currentAudioSurah) {
+      delete audioPositions[currentAudioSurah];
+      safeStorage.set("kgc_audio_pos", audioPositions);
+    }
     if (audioEl.loop) return;
     if (currentAudioSurah && currentAudioSurah < 114) {
       playSurahAudio(currentAudioSurah + 1, $("reciterSelect").value);
     }
   });
 
+  let lastSavedSec = 0;
   audioEl.addEventListener("timeupdate", () => {
     if (audioEl.duration) {
       $("audioSeek").value = String((audioEl.currentTime / audioEl.duration) * 100);
+      $("audioTimeLabel").textContent = `${fmtTime(audioEl.currentTime)} / ${fmtTime(audioEl.duration)}`;
+      if (!repeatState && currentAudioSurah && Math.abs(audioEl.currentTime - lastSavedSec) >= 5) {
+        lastSavedSec = audioEl.currentTime;
+        audioPositions[currentAudioSurah] = Math.floor(audioEl.currentTime);
+        safeStorage.set("kgc_audio_pos", audioPositions);
+      }
     }
   });
 
@@ -712,6 +910,8 @@
 
   $("audioCloseBtn").addEventListener("click", () => {
     audioEl.pause();
+    repeatState = null;
+    highlightActiveAyah(null);
     audioBar.classList.add("hidden");
     document.body.classList.remove("has-audio");
   });
@@ -1198,7 +1398,7 @@
         minDiff = diff;
         nextName = n;
         nextTime = times[n];
-}
+      }
     });
 
     $("homeNextPrayerName").textContent = nextName;
@@ -1211,6 +1411,7 @@
 
     $("prayerList").innerHTML = PRAYER_NAMES.map((n) => {
       const isNext = n === nextName;
+      const bellOn = Boolean(prayerCfg.notify && prayerCfg.notify[n]);
       const control =
         prayerCfg.mode === "manual"
           ? `<input class="input" style="width:105px;padding:6px 8px;" type="time" data-pmanual="${n}" value="${times[n]}">`
@@ -1220,7 +1421,10 @@
           <strong>${n}</strong>
           ${isNext ? '<span class="badge badge-ok" style="margin-left:6px;">Prochaine</span>' : ""}
         </div>
-        <div class="row-wrap">${control}</div>
+        <div class="row-wrap">
+          ${control}
+          <button class="icon-btn" style="width:34px;height:34px;font-size:14px;border-color:${bellOn ? "var(--gold)" : "var(--border)"};opacity:${bellOn ? "1" : "0.45"};" data-pnotify="${n}" title="Rappel ${n}" type="button">${bellOn ? "🔔" : "🔕"}</button>
+        </div>
       </div>`;
     }).join("");
 
@@ -1251,6 +1455,16 @@
       safeStorage.set("kgc_prayer_cfg", prayerCfg);
       renderPrayers();
     }
+  });
+  $("prayerList").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-pnotify]");
+    if (!btn) return;
+    const name = btn.dataset.pnotify;
+    if (!prayerCfg.notify) prayerCfg.notify = {};
+    prayerCfg.notify[name] = !prayerCfg.notify[name];
+    safeStorage.set("kgc_prayer_cfg", prayerCfg);
+    renderPrayers();
+    showToast(`Rappel ${name} ${prayerCfg.notify[name] ? "activé" : "désactivé"}`);
   });
   $("gpsLocateBtn").addEventListener("click", () => {
     if (!navigator.geolocation) return showToast("GPS non disponible.");
@@ -1362,7 +1576,7 @@
     }
   }
 
-  function triggerTasbihAlarm(title, azkarId, target, toneId) {
+  function triggerTasbihAlarm(title, azkarId, target, toneId, mandatory = true) {
     const allAz = [...AZKAR.matin, ...AZKAR.soir, ...AZKAR.sommeil];
     const az = allAz.find((a) => a.id === azkarId) || allAz[0];
     activeTasbihCount = 0;
@@ -1373,10 +1587,20 @@
     $("tasbihAlarmAzkarFr").textContent = az.fr;
     $("tasbihCount").textContent = "0";
     $("tasbihTarget").textContent = `/ ${activeTasbihTarget}`;
+    $("tasbihStopSimpleBtn").classList.toggle("hidden", mandatory);
+    $("tasbihAlarmHelp").textContent = mandatory
+      ? "Touchez le chapelet jusqu'à atteindre le nombre requis pour couper l'alarme."
+      : "Rappel / Alarme active — vous pouvez réciter vos Azkar ou arrêter directement.";
     $("tasbihAlarmOverlay").classList.remove("hidden");
 
     startAlarmRinging(toneId);
   }
+
+  $("tasbihStopSimpleBtn").addEventListener("click", () => {
+    stopAlarmRinging();
+    $("tasbihAlarmOverlay").classList.add("hidden");
+    showToast("Alarme arrêtée.");
+  });
 
   $("tasbihTapBtn").addEventListener("click", () => {
     activeTasbihCount += 1;
@@ -1389,6 +1613,26 @@
     }
   });
 
+  function updateSleepStatusUI() {
+    const hasSleep = Boolean(sleepAlarmState.sleepAt);
+    const hasWake = Boolean(sleepAlarmState.wakeTime);
+    $("cancelSleepWakeBtn").classList.toggle("hidden", !(hasSleep || hasWake));
+    if (!hasSleep && !hasWake) {
+      $("sleepCountdownStatus").classList.add("hidden");
+      return;
+    }
+    const parts = [];
+    if (hasSleep) {
+      const remSec = Math.max(0, Math.ceil((sleepAlarmState.sleepAt - Date.now()) / 1000));
+      parts.push(`Sommeil dans ${fmtTime(remSec)}`);
+    }
+    if (hasWake) {
+      parts.push(`Réveil à ${sleepAlarmState.wakeTime} (${sleepAlarmState.target}× Azkar)`);
+    }
+    $("sleepCountdownStatus").classList.remove("hidden");
+    $("sleepCountdownStatus").textContent = parts.join(" • ");
+  }
+
   $("startSleepCountdownBtn").addEventListener("click", () => {
     const mins = Math.max(1, Number($("sleepMinutes").value) || 30);
     sleepAlarmState.sleepAt = Date.now() + mins * 60000;
@@ -1396,8 +1640,7 @@
     sleepAlarmState.target = Math.max(1, Number($("mandatoryCountInput").value) || 33);
     sleepAlarmState.toneId = $("sleepToneSelect").value;
     safeStorage.set("kgc_sleep_alarm", sleepAlarmState);
-    $("sleepCountdownStatus").classList.remove("hidden");
-    $("sleepCountdownStatus").textContent = `Compte à rebours sommeil activé (${mins} min).`;
+    updateSleepStatusUI();
     showToast(`Alarme sommeil dans ${mins} min`);
   });
 
@@ -1407,9 +1650,16 @@
     sleepAlarmState.target = Math.max(1, Number($("mandatoryCountInput").value) || 33);
     sleepAlarmState.toneId = $("sleepToneSelect").value;
     safeStorage.set("kgc_sleep_alarm", sleepAlarmState);
-    $("sleepCountdownStatus").classList.remove("hidden");
-    $("sleepCountdownStatus").textContent = `Réveil obligatoire armé pour ${sleepAlarmState.wakeTime} (${sleepAlarmState.target}× Azkar).`;
+    updateSleepStatusUI();
     showToast(`Réveil armé à ${sleepAlarmState.wakeTime}`);
+  });
+
+  $("cancelSleepWakeBtn").addEventListener("click", () => {
+    sleepAlarmState.sleepAt = null;
+    sleepAlarmState.wakeTime = null;
+    safeStorage.set("kgc_sleep_alarm", sleepAlarmState);
+    updateSleepStatusUI();
+    showToast("Alarme Sommeil / Réveil annulée.");
   });
 
   $("testTasbihAlarmBtn").addEventListener("click", () => {
@@ -1417,7 +1667,8 @@
       "Alarme Azkar (Test)",
       $("mandatoryAzkarSelect").value,
       Number($("mandatoryCountInput").value) || 5,
-      $("sleepToneSelect").value
+      $("sleepToneSelect").value,
+      true
     );
   });
 
@@ -1427,10 +1678,10 @@
     const url = URL.createObjectURL(f);
     customTones.push({ id: "url:" + url, label: "📱 " + f.name });
     populateAlarmSelectors();
-    showToast("Fichier audio ajouté aux sonneries ✓");
+    showToast("Fichier audio ajouté (session active) ✓");
   });
 
-  $("addCustomToneBtn").addEventListener("click", () => {
+  $("addCustomToneBtn").addEventListener("click", async () => {
     const url = $("customToneUrl").value.trim();
     if (!url) return;
     customTones.push({ id: "url:" + url, label: "🌐 " + url.split("/").pop().slice(0, 28) });
@@ -1476,28 +1727,39 @@
     renderAlarmsList();
   });
 
-  // Vérification périodique des alarmes (chaque seconde)
+  // Vérification périodique des alarmes et rappels de prière (chaque seconde)
   let lastTriggeredMin = "";
+  updateSleepStatusUI();
   setInterval(() => {
     const now = new Date();
     const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
 
-    if (sleepAlarmState.sleepAt && Date.now() >= sleepAlarmState.sleepAt) {
-      sleepAlarmState.sleepAt = null;
-      safeStorage.set("kgc_sleep_alarm", sleepAlarmState);
-      $("sleepCountdownStatus").classList.add("hidden");
-      triggerTasbihAlarm("Alarme Sommeil — Azkar", sleepAlarmState.azkarId, sleepAlarmState.target, sleepAlarmState.toneId);
+    if (sleepAlarmState.sleepAt) {
+      if (Date.now() >= sleepAlarmState.sleepAt) {
+        sleepAlarmState.sleepAt = null;
+        safeStorage.set("kgc_sleep_alarm", sleepAlarmState);
+        updateSleepStatusUI();
+        triggerTasbihAlarm("Alarme Sommeil — Azkar", sleepAlarmState.azkarId, sleepAlarmState.target, sleepAlarmState.toneId, true);
+      } else {
+        updateSleepStatusUI();
+      }
     }
 
     if (hhmm !== lastTriggeredMin) {
       if (sleepAlarmState.wakeTime === hhmm) {
         lastTriggeredMin = hhmm;
-        triggerTasbihAlarm("Alarme Réveil — Azkar", sleepAlarmState.azkarId, sleepAlarmState.target, sleepAlarmState.toneId);
+        triggerTasbihAlarm("Alarme Réveil — Azkar", sleepAlarmState.azkarId, sleepAlarmState.target, sleepAlarmState.toneId, true);
       }
       const due = alarms.find((a) => a.time === hhmm);
       if (due) {
         lastTriggeredMin = hhmm;
-        triggerTasbihAlarm(due.label, "m1", 3, due.toneId);
+        triggerTasbihAlarm(due.label, "m1", 3, due.toneId, false);
+      }
+      const pTimes = getActivePrayers();
+      const duePrayer = PRAYER_NAMES.find((p) => prayerCfg.notify && prayerCfg.notify[p] && pTimes[p] === hhmm);
+      if (duePrayer) {
+        lastTriggeredMin = hhmm;
+        triggerTasbihAlarm(`Heure de prière : ${duePrayer}`, "m1", 1, "builtin:fajr", false);
       }
     }
   }, 1000);
@@ -1646,16 +1908,23 @@
     }
   });
 
-  $("forgotPinBtn").addEventListener("click", async () => {
-    const code = $("unlockPinInput").value.trim().toUpperCase();
+  $("forgotPinBtn").addEventListener("click", () => {
+    $("resetRecoveryBox").classList.toggle("hidden");
+    $("unlockError").textContent = "";
+  });
+
+  $("confirmRecoveryBtn").addEventListener("click", async () => {
+    const code = $("unlockResetCodeInput").value.trim().toUpperCase();
     if (!code) {
-      $("unlockError").textContent = "Saisissez votre code unique (KGC-XXXX-XXXX-XXXX) ci-dessus puis appuyez ici.";
+      $("unlockError").textContent = "Saisissez votre code unique (KGC-XXXX-XXXX-XXXX).";
       return;
     }
     if ((await sha256(code)) === secCfg.resetHash) {
       secCfg.enabled = false;
       safeStorage.set("kgc_security", secCfg);
       $("lockOverlay").classList.add("hidden");
+      $("resetRecoveryBox").classList.add("hidden");
+      $("unlockResetCodeInput").value = "";
       updateSecurityUI();
       showToast("Accès réinitialisé via votre code unique ✓");
     } else {

@@ -166,6 +166,29 @@
             <button id="readerDownloadAudioBtn" class="btn btn-sm" type="button">⬇ Sauver audio</button>
           </div>
 
+          <div class="repeat-panel">
+            <div class="repeat-panel-title">🔁 Répétition du verset &amp; entre les versets</div>
+            <div class="grid-2">
+              <div class="field" style="margin-bottom:8px;">
+                <label for="repStartAyah">Verset début</label>
+                <input id="repStartAyah" class="input" type="number" min="1" value="1">
+              </div>
+              <div class="field" style="margin-bottom:8px;">
+                <label for="repEndAyah">Verset fin</label>
+                <input id="repEndAyah" class="input" type="number" min="1" value="7">
+              </div>
+              <div class="field" style="margin-bottom:8px;">
+                <label for="repPerAyah">Répéter chaque verset (×)</label>
+                <input id="repPerAyah" class="input" type="number" min="1" max="50" value="3">
+              </div>
+              <div class="field" style="margin-bottom:8px;">
+                <label for="repRange">Répéter l'intervalle (×)</label>
+                <input id="repRange" class="input" type="number" min="1" max="50" value="2">
+              </div>
+            </div>
+            <button id="readerPlayRepeatBtn" class="btn btn-gold btn-sm btn-block" type="button">▶ Lancer la répétition verset par verset</button>
+          </div>
+
           <div class="row-wrap">
             <button class="pill active" data-readmode="both" type="button">Arabe + Français</button>
             <button class="pill" data-readmode="ar" type="button">Arabe seul</button>
@@ -494,6 +517,7 @@
         <div class="row-wrap">
           <button id="startSleepCountdownBtn" class="btn btn-primary btn-sm" type="button">🌙 Lancer compte à rebours</button>
           <button id="armWakeAlarmBtn" class="btn btn-gold btn-sm" type="button">☀️ Activer réveil</button>
+          <button id="cancelSleepWakeBtn" class="btn btn-danger btn-sm hidden" type="button">✕ Annuler</button>
           <button id="testTasbihAlarmBtn" class="btn btn-sm" type="button">🔔 Tester le chapelet</button>
         </div>
         <div id="sleepCountdownStatus" class="info-box hidden"></div>
@@ -646,12 +670,14 @@
   <!-- Lecteur audio persistant (écran verrouillé via MediaSession) -->
   <div id="audioBar" class="audio-bar hidden">
     <div class="audio-bar-top">
+      <button id="audioPrevBtn" class="icon-btn" style="width:34px;height:34px;font-size:13px;" title="Sourate précédente" type="button">⏮</button>
       <button id="audioPlayPauseBtn" class="icon-btn" style="width:36px;height:36px;font-size:15px;" type="button">▶</button>
+      <button id="audioNextBtn" class="icon-btn" style="width:34px;height:34px;font-size:13px;" title="Sourate suivante" type="button">⏭</button>
       <div class="audio-meta">
         <div id="audioTitle" class="audio-title">—</div>
         <div id="audioSub" class="audio-sub">—</div>
       </div>
-      <select id="audioSpeedSelect" class="select" style="width:74px;padding:5px 6px;font-size:12px;">
+      <select id="audioSpeedSelect" class="select" style="width:68px;padding:5px 4px;font-size:11.5px;">
         <option value="0.6">0.6×</option>
         <option value="0.75">0.75×</option>
         <option value="1" selected>1×</option>
@@ -659,10 +685,13 @@
         <option value="1.5">1.5×</option>
         <option value="2">2×</option>
       </select>
-      <button id="audioLoopBtn" class="icon-btn" style="width:36px;height:36px;font-size:15px;" title="Boucle / Répétition" type="button">🔁</button>
-      <button id="audioCloseBtn" class="icon-btn" style="width:36px;height:36px;font-size:14px;" title="Fermer le lecteur" type="button">✕</button>
+      <button id="audioLoopBtn" class="icon-btn" style="width:34px;height:34px;font-size:14px;" title="Boucle / Répétition" type="button">🔁</button>
+      <button id="audioCloseBtn" class="icon-btn" style="width:34px;height:34px;font-size:13px;" title="Fermer le lecteur" type="button">✕</button>
     </div>
-    <input id="audioSeek" class="audio-progress" type="range" min="0" max="100" value="0">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <input id="audioSeek" class="audio-progress" type="range" min="0" max="100" value="0">
+      <span id="audioTimeLabel" style="font-size:10.5px;color:var(--text-muted);white-space:nowrap;">00:00</span>
+    </div>
     <audio id="audioEl" preload="metadata"></audio>
   </div>
 
@@ -678,9 +707,10 @@
       <span id="tasbihTarget" class="tasbih-target">/ 33</span>
     </button>
 
-    <p style="font-size:12.5px;color:#fde68a;max-width:340px;">
+    <p id="tasbihAlarmHelp" style="font-size:12.5px;color:#fde68a;max-width:340px;">
       Touchez le chapelet jusqu'à atteindre le nombre requis pour couper l'alarme.
     </p>
+    <button id="tasbihStopSimpleBtn" class="btn btn-danger btn-sm hidden" style="margin-top:8px;" type="button">Arrêter l'alarme</button>
   </div>
 
   <!-- Écran de Verrouillage Sécurité -->
@@ -697,6 +727,13 @@
       <button id="unlockBtn" class="btn btn-primary btn-block" type="button">Déverrouiller</button>
       <button id="unlockBioBtn" class="btn btn-gold btn-block hidden" style="margin-top:8px;" type="button">👆 Empreinte digitale</button>
       <button id="forgotPinBtn" class="btn btn-sm btn-block" style="margin-top:10px;" type="button">Mot de passe oublié ? (Code unique)</button>
+      <div id="resetRecoveryBox" class="hidden" style="margin-top:10px;">
+        <div class="field">
+          <label for="unlockResetCodeInput">Code unique (KGC-XXXX-XXXX-XXXX)</label>
+          <input id="unlockResetCodeInput" class="input" type="text" placeholder="KGC-XXXX-XXXX-XXXX">
+        </div>
+        <button id="confirmRecoveryBtn" class="btn btn-gold btn-sm btn-block" type="button">Réinitialiser l'accès</button>
+      </div>
       <div id="unlockError" style="color:#fca5a5;font-size:12px;margin-top:8px;text-align:center;"></div>
     </div>
   </div>
