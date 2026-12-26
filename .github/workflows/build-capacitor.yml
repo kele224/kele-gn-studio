@@ -1,5 +1,5 @@
 # ==============================================================
-# Kele-GN Studio — Build Android APK (Capacitor)
+# Kele-GN Studio — Build Android APK (Capacitor 6 + Plugins Natifs)
 # Signature : # Kele-GN #
 # ==============================================================
 name: "Build APK (Capacitor) — # Kele-GN #"
@@ -8,10 +8,10 @@ on:
   workflow_dispatch:
     inputs:
       app_name:
-        description: "Nom affiché de l'application (ex. KG Coran)"
+        description: "Nom affiché de l'application (ex. KG-Coran)"
         required: true
         type: string
-        default: "KG Coran"
+        default: "KG-Coran"
       app_id:
         description: "ID Android unique (ex. com.kelegn.kgcoran)"
         required: true
@@ -28,7 +28,7 @@ permissions:
 
 jobs:
   build-android-apk:
-    name: "Compilation APK — # Kele-GN #"
+    name: "Compilation APK Natif — # Kele-GN #"
     runs-on: ubuntu-latest
 
     env:
@@ -75,7 +75,7 @@ jobs:
           distribution: "temurin"
           java-version: "21"
 
-      - name: "5. Initialiser Capacitor & copier les fichiers Web"
+      - name: "5. Initialiser Capacitor 6 & installer les plugins natifs"
         run: |
           WORK_DIR="$RUNNER_TEMP/kele-gn-cap"
           rm -rf "$WORK_DIR"
@@ -84,7 +84,15 @@ jobs:
 
           cd "$WORK_DIR"
           npm init -y
-          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install --no-audit --no-fund \
+            @capacitor/core@6 \
+            @capacitor/cli@6 \
+            @capacitor/android@6 \
+            @capacitor/local-notifications@6 \
+            @capacitor/filesystem@6 \
+            @capacitor/haptics@6 \
+            @capacitor/status-bar@6 \
+            @capacitor/splash-screen@6
 
           node -e "
             const fs = require('fs');
@@ -93,17 +101,139 @@ jobs:
               appName: process.env.APP_NAME,
               webDir: 'www',
               bundledWebRuntime: false,
-              server: { androidScheme: 'https' }
+              server: { androidScheme: 'https' },
+              plugins: {
+                LocalNotifications: {
+                  smallIcon: 'ic_stat_icon_config_sample',
+                  iconColor: '#0b3b2c'
+                },
+                SplashScreen: {
+                  launchShowDuration: 1500,
+                  backgroundColor: '#051912',
+                  showSpinner: false
+                },
+                StatusBar: {
+                  backgroundColor: '#0b3b2c',
+                  style: 'DARK'
+                }
+              }
             };
             fs.writeFileSync('capacitor.config.json', JSON.stringify(cfg, null, 2));
           "
 
           npx cap add android
+          echo "- **Plugins Capacitor 6** : LocalNotifications, Filesystem, Haptics, StatusBar, SplashScreen" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: "6. Injecter les permissions Android (Alarmes, Audio, Micro, GPS, Biométrie)"
+        run: |
+          MANIFEST="$RUNNER_TEMP/kele-gn-cap/android/app/src/main/AndroidManifest.xml"
+          test -f "$MANIFEST" || { echo "::error::AndroidManifest.xml introuvable"; exit 1; }
+
+          python3 - "$MANIFEST" <<'PY'
+          import sys
+          path = sys.argv[1]
+          with open(path, "r", encoding="utf-8") as f:
+              xml = f.read()
+
+          perms = [
+              "android.permission.INTERNET",
+              "android.permission.WAKE_LOCK",
+              "android.permission.VIBRATE",
+              "android.permission.RECEIVE_BOOT_COMPLETED",
+              "android.permission.SCHEDULE_EXACT_ALARM",
+              "android.permission.POST_NOTIFICATIONS",
+              "android.permission.RECORD_AUDIO",
+              "android.permission.ACCESS_FINE_LOCATION",
+              "android.permission.ACCESS_COARSE_LOCATION",
+              "android.permission.USE_BIOMETRIC",
+              "android.permission.FOREGROUND_SERVICE",
+              "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+          ]
+
+          to_add = []
+          for p in perms:
+              tag = f'<uses-permission android:name="{p}" />'
+              if f'android:name="{p}"' not in xml:
+                  to_add.append("    " + tag)
+
+          if to_add:
+              block = "\n" + "\n".join(to_add) + "\n"
+              xml = xml.replace("</manifest>", block + "</manifest>")
+              with open(path, "w", encoding="utf-8") as f:
+                  f.write(xml)
+          print(f"Permissions injectees : {len(to_add)} nouvelles")
+          PY
+
+      - name: "7. Générer les icônes Android natives (icon.png / jpg / webp / svg)"
+        run: |
+          RES_DIR="$RUNNER_TEMP/kele-gn-cap/android/app/src/main/res"
+          RASTER_ICON=""
+          for candidate in "$APP_DIR/icon.png" "$APP_DIR/icon.jpg" "$APP_DIR/icon.jpeg" "$APP_DIR/icon.webp"; do
+            if [ -f "$candidate" ]; then
+              RASTER_ICON="$candidate"
+              break
+            fi
+          done
+
+          if [ -n "$RASTER_ICON" ]; then
+            python3 -c "import PIL" 2>/dev/null || python3 -m pip install --break-system-packages --quiet pillow || sudo apt-get install -y -qq python3-pil
+            python3 - "$RASTER_ICON" "$RES_DIR" << 'PY'
+          import os, sys
+          from PIL import Image
+          src, res_dir = sys.argv[1], sys.argv[2]
+          img = Image.open(src).convert("RGBA")
+          w, h = img.size
+          side = min(w, h)
+          left, top = (w - side) // 2, (h - side) // 2
+          img = img.crop((left, top, left + side, top + side))
+
+          # Icônes classiques (48dp)
+          for folder, size in [("mipmap-mdpi", 48), ("mipmap-hdpi", 72), ("mipmap-xhdpi", 96), ("mipmap-xxhdpi", 144), ("mipmap-xxxhdpi", 192)]:
+              out_dir = os.path.join(res_dir, folder)
+              os.makedirs(out_dir, exist_ok=True)
+              resized = img.resize((size, size), Image.LANCZOS)
+              resized.save(os.path.join(out_dir, "ic_launcher.png"), "PNG")
+              resized.save(os.path.join(out_dir, "ic_launcher_round.png"), "PNG")
+
+          # Icônes adaptatives Android 8+ (108dp avec marge de sécurité ~72%)
+          for folder, size in [("mipmap-mdpi", 108), ("mipmap-hdpi", 162), ("mipmap-xhdpi", 216), ("mipmap-xxhdpi", 324), ("mipmap-xxxhdpi", 432)]:
+              out_dir = os.path.join(res_dir, folder)
+              os.makedirs(out_dir, exist_ok=True)
+              fg = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+              inner = int(round(size * 0.72))
+              icon_scaled = img.resize((inner, inner), Image.LANCZOS)
+              offset = (size - inner) // 2
+              fg.paste(icon_scaled, (offset, offset), icon_scaled)
+              fg.save(os.path.join(out_dir, "ic_launcher_foreground.png"), "PNG")
+
+          print("Icons generated from", src)
+          PY
+            echo "- **Icônes Android** : générées depuis \`$(basename "$RASTER_ICON")\` (mdpi → xxxhdpi + adaptatives)" >> "$GITHUB_STEP_SUMMARY"
+          elif [ -f "$APP_DIR/icon.svg" ]; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin || true
+            if command -v rsvg-convert >/dev/null 2>&1; then
+              for pair in "mipmap-mdpi:48" "mipmap-hdpi:72" "mipmap-xhdpi:96" "mipmap-xxhdpi:144" "mipmap-xxxhdpi:192"; do
+                DIR="${pair%%:*}"
+                SIZE="${pair##*:}"
+                mkdir -p "$RES_DIR/$DIR"
+                rsvg-convert -w "$SIZE" -h "$SIZE" "$APP_DIR/icon.svg" -o "$RES_DIR/$DIR/ic_launcher.png"
+                cp "$RES_DIR/$DIR/ic_launcher.png" "$RES_DIR/$DIR/ic_launcher_round.png"
+                cp "$RES_DIR/$DIR/ic_launcher.png" "$RES_DIR/$DIR/ic_launcher_foreground.png"
+              done
+              echo "- **Icônes Android** : générées depuis \`icon.svg\` (mdpi → xxxhdpi)" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::warning::rsvg-convert indisponible — icônes par défaut conservées."
+            fi
+          else
+            echo "::notice::Aucune icône (icon.png/jpg/webp/svg) trouvée dans $APP_DIR — icônes par défaut conservées."
+          fi
+
+      - name: "8. Synchroniser Capacitor & compiler l'APK Debug"
+        run: |
+          cd "$RUNNER_TEMP/kele-gn-cap"
           npx cap sync android
 
-      - name: "6. Compiler l'APK Debug avec Gradle"
-        run: |
-          cd "$RUNNER_TEMP/kele-gn-cap/android"
+          cd android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
@@ -114,9 +244,9 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/dist-apk"
           cp "$APK_SRC" "$GITHUB_WORKSPACE/dist-apk/${SLUG}-debug.apk"
           echo "APK_ARTIFACT=${SLUG}-debug-apk" >> "$GITHUB_ENV"
-          echo "- **Statut** : APK généré avec succès (${SLUG}-debug.apk) — $SIGNATURE" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Statut** : APK généré avec succès (\`${SLUG}-debug.apk\`) — $SIGNATURE" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: "7. Publier l'APK en Artifact"
+      - name: "9. Publier l'APK en Artifact"
         uses: actions/upload-artifact@v4
         with:
           name: ${{ env.APK_ARTIFACT }}
