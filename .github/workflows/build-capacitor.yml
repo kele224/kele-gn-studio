@@ -92,7 +92,8 @@ jobs:
             @capacitor/filesystem@6 \
             @capacitor/haptics@6 \
             @capacitor/status-bar@6 \
-            @capacitor/splash-screen@6
+            @capacitor/splash-screen@6 \
+            @capgo/capacitor-native-biometric@6
 
           node -e "
             const fs = require('fs');
@@ -122,7 +123,7 @@ jobs:
           "
 
           npx cap add android
-          echo "- **Plugins Capacitor 6** : LocalNotifications, Filesystem, Haptics, StatusBar, SplashScreen" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Plugins Capacitor 6** : LocalNotifications, Filesystem, Haptics, StatusBar, SplashScreen, NativeBiometric" >> "$GITHUB_STEP_SUMMARY"
 
       - name: "6. Injecter les permissions Android (Alarmes, Audio, Micro, GPS, Biométrie)"
         run: |
