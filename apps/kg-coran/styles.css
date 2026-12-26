@@ -26,6 +26,38 @@
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-serif: "Cormorant Garamond", "Palatino Linotype", Georgia, serif;
   --font-arabic: "Amiri", "Traditional Arabic", "Scheherazade New", "Noto Naskh Arabic", serif;
+  --arabic-size: 27px;
+}
+
+body[data-theme="night"] {
+  --bg: #07090d;
+  --bg-elevated: #0f131a;
+  --bg-card: #151b24;
+  --bg-card-soft: rgba(21, 27, 36, 0.88);
+  background: linear-gradient(180deg, #0b0e14 0%, #05070a 100%);
+}
+
+body[data-theme="sepia"] {
+  --bg: #f4ebd8;
+  --bg-elevated: #ede0c6;
+  --bg-card: #fbf5e9;
+  --bg-card-soft: rgba(251, 245, 233, 0.94);
+  --border: rgba(133, 94, 34, 0.28);
+  --border-strong: rgba(133, 94, 34, 0.55);
+  --gold: #8a5e18;
+  --gold-light: #5c3d0d;
+  --gold-dim: rgba(138, 94, 24, 0.12);
+  --text: #2a1e12;
+  --text-muted: #5f4b36;
+  background: linear-gradient(180deg, #f7f0e0 0%, #ecdfc5 100%);
+}
+
+body[data-theme="sepia"] .ayah-ar {
+  color: #1f140a;
+}
+
+.ayah-ar {
+  font-size: var(--arabic-size);
 }
 
 *,
@@ -662,7 +694,7 @@ body.has-audio {
 
 .ayah-ar {
   font-family: var(--font-arabic);
-  font-size: 27px;
+  font-size: var(--arabic-size);
   line-height: 2;
   direction: rtl;
   text-align: right;

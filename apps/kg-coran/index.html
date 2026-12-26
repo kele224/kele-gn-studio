@@ -113,6 +113,28 @@
         <p class="daily-verse-fr" id="dailyVerseFr"></p>
       </div>
 
+      <div class="card">
+        <div class="card-title"><span>Ma progression</span></div>
+        <div class="grid-2" style="gap:8px;text-align:center;">
+          <div style="padding:8px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--border);">
+            <div id="homeStatPages" style="font-size:18px;font-weight:700;color:var(--gold-light);">0</div>
+            <div style="font-size:11px;color:var(--text-muted);">Pages mémorisées</div>
+          </div>
+          <div style="padding:8px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--border);">
+            <div id="homeStatJuz" style="font-size:18px;font-weight:700;color:#6ee7b7;">0 / 30</div>
+            <div style="font-size:11px;color:var(--text-muted);">Juz lus • <span id="homeStatJuzMemo">0</span> mém.</div>
+          </div>
+          <div style="padding:8px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--border);">
+            <div id="homeStatAzkar" style="font-size:18px;font-weight:700;color:#6ee7b7;">0 / 0</div>
+            <div style="font-size:11px;color:var(--text-muted);">Azkar complétés</div>
+          </div>
+          <div style="padding:8px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--border);">
+            <div id="homeStatOffline" style="font-size:18px;font-weight:700;color:var(--gold-light);">0 / 114</div>
+            <div style="font-size:11px;color:var(--text-muted);">Sourates hors-ligne</div>
+          </div>
+        </div>
+      </div>
+
       <div class="app-footer">
         <strong>KG-Coran</strong> — Œuvre communautaire • Signature <strong># Kele-GN #</strong>
       </div>
@@ -194,6 +216,17 @@
             <button class="pill" data-readmode="ar" type="button">Arabe seul</button>
             <button class="pill" data-readmode="memo" type="button">Mémorisation (masqué)</button>
           </div>
+          <div class="row-wrap" style="margin-top:8px;justify-content:space-between;">
+            <div class="row-wrap" style="gap:6px;">
+              <button id="fontMinusBtn" class="btn btn-sm" type="button" title="Réduire texte arabe">A−</button>
+              <button id="fontPlusBtn" class="btn btn-sm" type="button" title="Agrandir texte arabe">A+</button>
+            </div>
+            <div class="row-wrap" style="gap:6px;">
+              <button class="pill active" data-theme-opt="emerald" type="button">Émeraude</button>
+              <button class="pill" data-theme-opt="night" type="button">Nuit</button>
+              <button class="pill" data-theme-opt="sepia" type="button">Sépia</button>
+            </div>
+          </div>
         </div>
 
         <div id="readerStatus" class="info-box hidden"></div>
@@ -237,6 +270,37 @@
           • <strong>Récitez 5 min</strong> sans regarder (mode masqué dans le lecteur).<br>
           • <strong>Consolidez 3 min</strong> en lisant la page complète de mémoire d'une traite.
         </p>
+      </div>
+
+      <div class="card" id="juzTrackerCard">
+        <div class="card-title">
+          <span>Suivi des 30 Juz</span>
+          <div class="row-wrap" style="gap:6px;">
+            <span class="badge" id="juzReadBadge">0 / 30 lus</span>
+            <span class="badge badge-ok" id="juzMemoBadge">0 / 30 mém.</span>
+          </div>
+        </div>
+        <div style="margin-bottom:8px;">
+          <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:4px;">Progression lecture</div>
+          <div style="height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;">
+            <div id="juzReadBar" style="height:100%;width:0%;background:linear-gradient(90deg,#1f9d6b,#34d399);transition:width .25s;"></div>
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:4px;">Progression mémorisation</div>
+          <div style="height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;">
+            <div id="juzMemoBar" style="height:100%;width:0%;background:linear-gradient(90deg,#c99a2e,#f3cf68);transition:width .25s;"></div>
+          </div>
+        </div>
+        <div class="row-wrap" style="justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <div class="row-wrap" style="gap:6px;">
+            <button class="pill active" data-juzfilter="all" type="button">Tous (30)</button>
+            <button class="pill" data-juzfilter="todo" type="button">En cours</button>
+            <button class="pill" data-juzfilter="memo" type="button">Mémorisés</button>
+          </div>
+          <button id="juzResetBtn" class="btn btn-sm" type="button">↺ Réinitialiser</button>
+        </div>
+        <div id="juzList" style="display:grid;gap:8px;"></div>
       </div>
     </section>
 
@@ -381,18 +445,79 @@
       <div class="section-head">
         <div>
           <h2 class="section-title">Azkar</h2>
-          <p class="section-desc">Invocations authentiques du matin, du soir et avant de dormir</p>
+          <p class="section-desc">Matin, soir, sommeil, après les prières et vos moments personnalisés</p>
         </div>
+        <button id="toggleAddAzkarBtn" class="btn btn-primary btn-sm" type="button">+ Azkar</button>
       </div>
 
       <div class="card">
-        <div class="row-wrap">
-          <button class="pill active" data-azkar="matin" type="button">🌅 Matin</button>
-          <button class="pill" data-azkar="soir" type="button">🌇 Soir</button>
-          <button class="pill" data-azkar="sommeil" type="button">🌙 Avant de dormir</button>
+        <div id="azkarTabs" class="row-wrap" style="margin-bottom:10px;"></div>
+        <div class="field" style="margin-bottom:10px;">
+          <input id="azkarSearch" class="input" type="search" placeholder="Rechercher un Azkar (titre, arabe ou français)..." />
+        </div>
+        <div class="row-wrap" style="justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <div class="row-wrap" style="gap:6px;align-items:center;">
+            <span id="azkarMomentMeta" class="badge">0 / 0 complétés</span>
+            <button id="azkarFavFilterBtn" class="pill" type="button">⭐ Favoris</button>
+          </div>
+          <div class="row-wrap" style="gap:6px;">
+            <button id="toggleAddMomentBtn" class="btn btn-sm" type="button">+ Moment</button>
+            <button id="resetMomentCountsBtn" class="btn btn-sm" type="button" title="Remettre les compteurs de ce moment à 0">↺ Compteurs</button>
+            <button id="deleteMomentBtn" class="btn btn-danger btn-sm hidden" type="button" title="Supprimer ce moment personnalisé">🗑 Moment</button>
+          </div>
+        </div>
+        <div class="row-wrap" style="gap:6px;">
+          <button id="exportAzkarBtn" class="btn btn-sm" type="button">⬇ Exporter Azkar</button>
+          <button id="importAzkarBtn" class="btn btn-sm" type="button">⬆ Importer Azkar</button>
+          <input id="importAzkarInput" type="file" accept=".json,application/json" class="hidden" />
         </div>
       </div>
+
+      <div id="addMomentPanel" class="card hidden">
+        <div class="card-title"><span>Nouveau moment d'Azkar</span></div>
+        <div class="row-wrap" style="gap:8px;">
+          <input id="newMomentIcon" class="input" type="text" placeholder="Emoji (ex: 🕌)" value="🤲" style="max-width:74px;text-align:center;" />
+          <input id="newMomentLabel" class="input" type="text" placeholder="Nom du moment (ex: Voyage, Mosquée, Repas)" style="flex:1;min-width:160px;" />
+          <button id="saveMomentBtn" class="btn btn-primary btn-sm" type="button">Créer</button>
+          <button id="cancelMomentBtn" class="btn btn-sm" type="button">Annuler</button>
+        </div>
+      </div>
+
+      <div id="addAzkarPanel" class="card hidden">
+        <div class="card-title"><span>Ajouter une invocation (Azkar)</span></div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div>
+            <label for="newAzkarMoment">Moment</label>
+            <select id="newAzkarMoment" class="select"></select>
+          </div>
+          <div>
+            <label for="newAzkarTarget">Nombre de fois</label>
+            <input id="newAzkarTarget" class="input" type="number" min="1" max="10000" value="33" />
+          </div>
+        </div>
+        <div style="margin-bottom:8px;">
+          <label for="newAzkarTitle">Titre</label>
+          <input id="newAzkarTitle" class="input" type="text" placeholder="Ex: Istighfar, Invocation du voyage..." />
+        </div>
+        <div style="margin-bottom:8px;">
+          <label for="newAzkarAr">Texte arabe (optionnel)</label>
+          <textarea id="newAzkarAr" class="textarea" rows="2" dir="rtl" placeholder="أَسْتَغْفِرُ اللَّهَ..." style="font-size:20px;"></textarea>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label for="newAzkarFr">Traduction / rappel (français)</label>
+          <textarea id="newAzkarFr" class="textarea" rows="2" placeholder="Sens en français..."></textarea>
+        </div>
+        <div class="row-wrap" style="gap:8px;">
+          <button id="saveAzkarBtn" class="btn btn-primary btn-sm" type="button">Enregistrer l'Azkar</button>
+          <button id="cancelAzkarBtn" class="btn btn-sm" type="button">Fermer</button>
+        </div>
+      </div>
+
       <div id="azkarList"></div>
+
+      <div class="card" style="text-align:center;">
+        <button id="restoreDefaultAzkarBtn" class="btn btn-sm" type="button">↺ Restaurer les Azkar par défaut</button>
+      </div>
     </section>
 
     <!-- 9. PRIÈRES, DEUX CALENDRIERS & QIBLA -->
@@ -658,9 +783,26 @@
       </div>
 
       <div class="card">
+        <div class="card-title"><span>Pack Coran hors-ligne</span></div>
+        <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 10px;">
+          Téléchargez les textes arabes et traductions françaises sur votre téléphone pour lire sans Internet (via <em>api.alquran.cloud</em>).
+        </p>
+        <div class="row-wrap" style="gap:8px;margin-bottom:8px;">
+          <button id="downloadEssentialPackBtn" class="btn btn-primary btn-sm" type="button">⬇ Essentiel (Al-Fatiha + Juz 'Amma)</button>
+          <button id="downloadAllPackBtn" class="btn btn-gold btn-sm" type="button">⬇ Coran complet (1–114)</button>
+        </div>
+        <div id="packDownloadStatus" style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">Prêt au téléchargement.</div>
+        <div style="height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;">
+          <div id="packDownloadBar" style="height:100%;width:0%;background:linear-gradient(90deg,#1f9d6b,#34d399);transition:width .2s;"></div>
+        </div>
+      </div>
+
+      <div class="card">
         <div class="row-wrap">
           <button id="clearOfflineBtn" class="btn btn-danger btn-sm" type="button">Vider les caches téléchargés</button>
-          <button id="exportAllDataBtn" class="btn btn-sm" type="button">Exporter mes données (.json)</button>
+          <button id="exportAllDataBtn" class="btn btn-sm" type="button">⬇ Exporter sauvegarde (.json)</button>
+          <button id="importAllDataBtn" class="btn btn-sm" type="button">⬆ Importer sauvegarde (.json)</button>
+          <input id="importAllDataInput" type="file" accept=".json,application/json" class="hidden" />
         </div>
       </div>
     </section>
