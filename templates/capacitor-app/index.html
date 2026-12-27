@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>{{APP_NAME}} — {{SIGNATURE}}</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>{{APP_NAME}}</h1>
+    <span class="badge">{{SIGNATURE}}</span>
+  </header>
+  <main class="container">
+    <div class="card">
+      <h2>Capacitor 6 Android</h2>
+      <p>ID : <code>{{APP_ID}}</code></p>
+      <p id="envInfo">Vérification de l'environnement...</p>
+    </div>
+  </main>
+  <footer>{{APP_NAME}} • {{SIGNATURE}}</footer>
+  <script src="app.js"></script>
+</body>
+</html>

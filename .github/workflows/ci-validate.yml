@@ -1,0 +1,75 @@
+# Kele-GN # — Validation automatique du dépôt (CI)
+# Dépôt unique : kele224/kele-gn-studio
+name: CI Validation — # Kele-GN #
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Vérifier JSON, JS, YAML & signature (# Kele-GN #)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Cloner le dépôt
+        uses: actions/checkout@v4
+
+      - name: Configurer Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Configurer Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Valider kele-gn.config.json, manifestes JSON & syntaxe JS
+        run: |
+          python3 -c '
+          import json, os, re, subprocess, tempfile, yaml
+
+          # JSON validation
+          for root, _, files in os.walk("."):
+              if ".git" in root or "node_modules" in root:
+                  continue
+              for fn in files:
+                  path = os.path.join(root, fn)
+                  if fn.endswith(".json"):
+                      with open(path, "r", encoding="utf-8") as f:
+                          txt = f.read()
+                      if "{{" not in txt:
+                          json.loads(txt)
+                          print("JSON OK:", path)
+                  elif fn.endswith((".yml", ".yaml")):
+                      with open(path, "r", encoding="utf-8") as f:
+                          yaml.safe_load(f)
+                      print("YAML OK:", path)
+
+          # Validate studio/index.html JS
+          with open("studio/index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+          assert "# Kele-GN #" in html, "Signature # Kele-GN # manquante dans studio/index.html"
+          scripts = re.findall(r"<script[^>]*>([\s\S]*?)</script>", html)
+          for s in scripts:
+              with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as tf:
+                  tf.write(s)
+                  tmp = tf.name
+              res = subprocess.run(["node", "--check", tmp], capture_output=True, text=True)
+              os.unlink(tmp)
+              if res.returncode != 0:
+                  raise SystemExit(f"JS ERROR in studio/index.html:\n{res.stderr}")
+          print("studio/index.html JS & signature OK!")
+          '
+
+      - name: Tester la CLI create-app.mjs
+        run: |
+          node scripts/create-app.mjs --list > /dev/null
+          echo "CLI create-app.mjs OK!"

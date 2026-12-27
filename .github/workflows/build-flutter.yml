@@ -1,85 +1,90 @@
-# ==============================================================
-# Kele-GN Studio — Build Android APK (Flutter / Dart)
-# Signature : # Kele-GN #
-# ==============================================================
-name: "Build APK (Flutter) — # Kele-GN #"
+# Kele-GN # — Workflow optionnel de compilation APK Flutter
+# Dépôt unique : kele224/kele-gn-studio
+name: Build APK (Flutter) — # Kele-GN #
 
 on:
   workflow_dispatch:
     inputs:
+      app_folder:
+        description: "Dossier de l'application Flutter (ex: apps/mon-app-flutter)"
+        required: true
+        type: string
       app_name:
-        description: "Nom de l'application Flutter"
+        description: "Nom affiché de l'application"
         required: true
+        default: "Kele-GN Flutter App"
         type: string
-        default: "KG Flutter App"
       app_id:
-        description: "ID Android unique (ex. com.kelegn.flutterapp)"
+        description: "ID Android unique (ex: com.kelegn.flutterapp)"
         required: true
-        type: string
         default: "com.kelegn.flutterapp"
-      app_dir:
-        description: "Dossier du projet Flutter (ex. apps/mon-app-flutter)"
-        required: true
         type: string
-        default: "apps/mon-app-flutter"
+      build_mode:
+        description: "Mode de compilation"
+        required: false
+        default: "release"
+        type: choice
+        options:
+          - debug
+          - release
 
 permissions:
   contents: read
 
 jobs:
-  build-flutter-apk:
-    name: "Compilation Flutter APK — # Kele-GN #"
+  build-flutter:
+    name: Compiler APK Flutter (# Kele-GN #)
     runs-on: ubuntu-latest
-
-    env:
-      APP_NAME: ${{ inputs.app_name }}
-      APP_ID: ${{ inputs.app_id }}
-      APP_DIR: ${{ inputs.app_dir }}
-      SIGNATURE: "# Kele-GN #"
+    timeout-minutes: 30
 
     steps:
-      - name: "1. Récupérer le dépôt kele224/kele-gn-studio"
+      - name: Cloner le dépôt
         uses: actions/checkout@v4
 
-      - name: "2. Vérifier le projet Flutter"
+      - name: Vérifier le projet Flutter
+        id: check
         run: |
-          echo "### Kele-GN Studio (Flutter) — $SIGNATURE" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **Application** : \`$APP_NAME\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **ID Android** : \`$APP_ID\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **Dossier** : \`$APP_DIR\`" >> "$GITHUB_STEP_SUMMARY"
-          test -d "$APP_DIR" || { echo "::error::Dossier introuvable : $APP_DIR"; exit 1; }
-          test -f "$APP_DIR/pubspec.yaml" || { echo "::error::Fichier manquant : $APP_DIR/pubspec.yaml"; exit 1; }
+          APP_FOLDER="${{ inputs.app_folder }}"
+          if [ ! -f "$APP_FOLDER/pubspec.yaml" ]; then
+            echo "::error::Fichier pubspec.yaml introuvable dans $APP_FOLDER."
+            exit 1
+          fi
+          SLUG=$(basename "$APP_FOLDER" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9-]/-/g')
+          echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
 
-      - name: "3. Configurer Java 17"
+      - name: Configurer Java 17
         uses: actions/setup-java@v4
         with:
           distribution: "temurin"
           java-version: "17"
 
-      - name: "4. Configurer Flutter (stable)"
+      - name: Configurer Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: "stable"
           cache: true
 
-      - name: "5. Compiler l'APK Debug"
+      - name: Installer les dépendances et compiler l'APK
+        working-directory: ${{ inputs.app_folder }}
         run: |
-          cd "$APP_DIR"
           flutter pub get
-          flutter build apk --debug
+          if [ "${{ inputs.build_mode }}" = "debug" ]; then
+            flutter build apk --debug
+          else
+            flutter build apk --release
+          fi
 
-          SLUG=$(echo "$APP_DIR" | sed 's|.*/||; s|[^a-zA-Z0-9._-]|-|g')
-          APK_SRC="build/app/outputs/flutter-apk/app-debug.apk"
-          test -f "$APK_SRC" || { echo "::error::APK Flutter introuvable."; exit 1; }
+      - name: Préparer l'artefact APK
+        run: |
+          mkdir -p _artifacts
+          MODE="${{ inputs.build_mode }}"
+          SRC="${{ inputs.app_folder }}/build/app/outputs/flutter-apk/app-${MODE}.apk"
+          cp "$SRC" "_artifacts/${{ steps.check.outputs.slug }}-kelegn-${MODE}.apk"
+          ls -lh _artifacts/
 
-          mkdir -p "$GITHUB_WORKSPACE/dist-apk"
-          cp "$APK_SRC" "$GITHUB_WORKSPACE/dist-apk/${SLUG}-flutter-debug.apk"
-          echo "APK_ARTIFACT=${SLUG}-flutter-debug-apk" >> "$GITHUB_ENV"
-          echo "- **Statut** : APK Flutter généré avec succès — $SIGNATURE" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: "6. Publier l'APK en Artifact"
+      - name: Publier l'APK en artefact GitHub
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ env.APK_ARTIFACT }}
-          path: dist-apk/*.apk
+          name: ${{ steps.check.outputs.slug }}-flutter-apk
+          path: _artifacts/*.apk
           retention-days: 30

@@ -1,0 +1,129 @@
+{
+  "name": "Kele-GN Studio",
+  "version": "2.0.0",
+  "signature": "# Kele-GN #",
+  "repository": "kele224/kele-gn-studio",
+  "branch": "main",
+  "appsDir": "apps",
+  "templatesDir": "templates",
+  "defaultWorkflow": "build-capacitor.yml",
+  "stacks": [
+    {
+      "id": "web-pwa",
+      "name": "Web / PWA (HTML / CSS / JS)",
+      "language": "html-css-js",
+      "preview": true,
+      "template": "templates/web-pwa",
+      "workflow": "build-capacitor.yml",
+      "output": "PWA + APK Android (Capacitor 6)"
+    },
+    {
+      "id": "capacitor-app",
+      "name": "Capacitor 6 Mobile",
+      "language": "html-css-js",
+      "preview": true,
+      "template": "templates/capacitor-app",
+      "workflow": "build-capacitor.yml",
+      "output": "APK Android (Capacitor 6)"
+    },
+    {
+      "id": "flutter-dart",
+      "name": "Flutter / Dart",
+      "language": "dart",
+      "preview": false,
+      "template": "templates/flutter-dart",
+      "workflow": "build-flutter.yml",
+      "output": "APK Android (Flutter)"
+    },
+    {
+      "id": "kotlin-android",
+      "name": "Kotlin Android Natif",
+      "language": "kotlin",
+      "preview": false,
+      "template": "templates/kotlin-android",
+      "workflow": "build-kotlin.yml",
+      "output": "APK Android (Gradle)"
+    },
+    {
+      "id": "java-android",
+      "name": "Java Android Natif",
+      "language": "java",
+      "preview": false,
+      "template": "templates/java-android",
+      "workflow": "build-kotlin.yml",
+      "output": "APK Android (Gradle)"
+    },
+    {
+      "id": "python-kivy",
+      "name": "Python (Kivy)",
+      "language": "python",
+      "preview": false,
+      "template": "templates/python-kivy",
+      "workflow": "build-python.yml",
+      "output": "APK Android (Buildozer)"
+    },
+    {
+      "id": "typescript-web",
+      "name": "TypeScript Web",
+      "language": "typescript",
+      "preview": false,
+      "template": "templates/typescript-web",
+      "workflow": "build-capacitor.yml",
+      "output": "Web App + APK Android"
+    },
+    {
+      "id": "react-vite",
+      "name": "React + Vite",
+      "language": "jsx",
+      "preview": false,
+      "template": "templates/react-vite",
+      "workflow": "build-capacitor.yml",
+      "output": "Web App + APK Android"
+    },
+    {
+      "id": "node-api",
+      "name": "Node.js API / Script",
+      "language": "javascript",
+      "preview": false,
+      "template": "templates/node-api",
+      "workflow": "ci-validate.yml",
+      "output": "Service / Script Node.js"
+    }
+  ],
+  "totalPlugins": 33,
+  "plugins": [
+    { "id": 1, "key": "cap-core", "name": "Capacitor Core", "category": "core", "package": "@capacitor/core", "free": true, "description": "Pont natif principal Web vers Android/iOS" },
+    { "id": 2, "key": "cap-android", "name": "Capacitor Android", "category": "core", "package": "@capacitor/android", "free": true, "description": "Plateforme Android pour Capacitor 6" },
+    { "id": 3, "key": "cap-cli", "name": "Capacitor CLI", "category": "core", "package": "@capacitor/cli", "free": true, "description": "Outil en ligne de commande de synchronisation et build" },
+    { "id": 4, "key": "cap-app", "name": "App Lifecycle", "category": "core", "package": "@capacitor/app", "free": true, "description": "Gestion du cycle de vie, bouton Retour et deep links" },
+    { "id": 5, "key": "cap-device", "name": "Device Info", "category": "system", "package": "@capacitor/device", "free": true, "description": "Informations sur le modèle, OS et batterie du téléphone" },
+    { "id": 6, "key": "cap-network", "name": "Network Status", "category": "system", "package": "@capacitor/network", "free": true, "description": "Détection en temps réel de la connexion hors-ligne/en ligne" },
+    { "id": 7, "key": "cap-filesystem", "name": "Filesystem", "category": "storage", "package": "@capacitor/filesystem", "free": true, "description": "Lecture et écriture de fichiers locaux sur Android" },
+    { "id": 8, "key": "cap-preferences", "name": "Preferences (Key-Value)", "category": "storage", "package": "@capacitor/preferences", "free": true, "description": "Stockage persistant simple clé-valeur natif" },
+    { "id": 9, "key": "sqlite-community", "name": "SQLite Local DB", "category": "storage", "package": "@capacitor-community/sqlite", "free": true, "description": "Base de données relationnelle SQLite 100 % hors-ligne" },
+    { "id": 10, "key": "cap-camera", "name": "Camera", "category": "media", "package": "@capacitor/camera", "free": true, "description": "Capture photo et accès galerie" },
+    { "id": 11, "key": "cap-geolocation", "name": "Geolocation GPS", "category": "sensors", "package": "@capacitor/geolocation", "free": true, "description": "Position GPS précise et suivi en temps réel" },
+    { "id": 12, "key": "cap-haptics", "name": "Haptics Vibration", "category": "ui", "package": "@capacitor/haptics", "free": true, "description": "Retour haptique et vibrations tactiles" },
+    { "id": 13, "key": "cap-keyboard", "name": "Keyboard Control", "category": "ui", "package": "@capacitor/keyboard", "free": true, "description": "Gestion intelligente du clavier virtuel Android" },
+    { "id": 14, "key": "cap-status-bar", "name": "Status Bar", "category": "ui", "package": "@capacitor/status-bar", "free": true, "description": "Couleur et visibilité de la barre de statut" },
+    { "id": 15, "key": "cap-splash-screen", "name": "Splash Screen", "category": "ui", "package": "@capacitor/splash-screen", "free": true, "description": "Écran de démarrage personnalisé" },
+    { "id": 16, "key": "cap-toast", "name": "Native Toast", "category": "ui", "package": "@capacitor/toast", "free": true, "description": "Notifications toast natives Android" },
+    { "id": 17, "key": "cap-dialog", "name": "Native Dialog", "category": "ui", "package": "@capacitor/dialog", "free": true, "description": "Boîtes de dialogue alert/confirm/prompt natives" },
+    { "id": 18, "key": "cap-share", "name": "Share Sheet", "category": "social", "package": "@capacitor/share", "free": true, "description": "Partage natif WhatsApp, SMS, fichiers et liens" },
+    { "id": 19, "key": "cap-clipboard", "name": "Clipboard", "category": "system", "package": "@capacitor/clipboard", "free": true, "description": "Copier / coller natif fiable sur Android" },
+    { "id": 20, "key": "cap-browser", "name": "In-App Browser", "category": "web", "package": "@capacitor/browser", "free": true, "description": "Ouverture de liens externes via Chrome Custom Tabs" },
+    { "id": 21, "key": "cap-local-notif", "name": "Local Notifications", "category": "notifications", "package": "@capacitor/local-notifications", "free": true, "description": "Rappels et notifications locales programmées (prières, alarmes)" },
+    { "id": 22, "key": "cap-push-notif", "name": "Push Notifications", "category": "notifications", "package": "@capacitor/push-notifications", "free": true, "description": "Notifications push Firebase FCM" },
+    { "id": 23, "key": "cap-screen-orient", "name": "Screen Orientation", "category": "ui", "package": "@capacitor/screen-orientation", "free": true, "description": "Verrouillage portrait / paysage" },
+    { "id": 24, "key": "cap-motion", "name": "Motion Sensors", "category": "sensors", "package": "@capacitor/motion", "free": true, "description": "Accéléromètre et gyroscope (boussole Qibla, etc.)" },
+    { "id": 25, "key": "cap-text-zoom", "name": "Text Zoom", "category": "accessibility", "package": "@capacitor/text-zoom", "free": true, "description": "Ajustement dynamique de la taille du texte" },
+    { "id": 26, "key": "cap-action-sheet", "name": "Action Sheet", "category": "ui", "package": "@capacitor/action-sheet", "free": true, "description": "Menus d'actions rapides natifs en bas d'écran" },
+    { "id": 27, "key": "native-audio", "name": "Native Audio", "category": "media", "package": "@capacitor-community/native-audio", "free": true, "description": "Lecture audio locale rapide et à faible latence" },
+    { "id": 28, "key": "keep-awake", "name": "Keep Awake", "category": "system", "package": "@capacitor-community/keep-awake", "free": true, "description": "Maintenir l'écran allumé (lecture Coran, timer)" },
+    { "id": 29, "key": "barcode-scanner", "name": "QR / Barcode Scanner", "category": "media", "package": "@capacitor-mlkit/barcode-scanning", "free": true, "description": "Scan QR code et codes-barres via ML Kit" },
+    { "id": 30, "key": "tts-community", "name": "Text-To-Speech", "category": "accessibility", "package": "@capacitor-community/text-to-speech", "free": true, "description": "Synthèse vocale hors-ligne multilingue" },
+    { "id": 31, "key": "secure-storage", "name": "Biometric / Secure Auth", "category": "security", "package": "@capgo/capacitor-native-biometric", "free": true, "description": "Verrouillage empreinte digitale et stockage sécurisé" },
+    { "id": 32, "key": "file-opener", "name": "File Opener", "category": "storage", "package": "@capacitor-community/file-opener", "free": true, "description": "Ouvrir PDF, audio, images avec les apps Android" },
+    { "id": 33, "key": "contacts-community", "name": "Contacts", "category": "social", "package": "@capacitor-community/contacts", "free": true, "description": "Lecture et gestion des contacts téléphone" }
+  ]
+}

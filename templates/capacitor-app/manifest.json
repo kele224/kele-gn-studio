@@ -1,0 +1,10 @@
+{
+  "name": "{{APP_NAME}}",
+  "short_name": "{{APP_NAME}}",
+  "description": "{{APP_NAME}} — {{SIGNATURE}}",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#10b981",
+  "icons": [{ "src": "icon.png", "sizes": "192x192", "type": "image/png" }]
+}

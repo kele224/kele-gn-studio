@@ -1,0 +1,2558 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>Kele-GN Studio — # Kele-GN #</title>
+  <style>
+    /* Kele-GN Studio — # Kele-GN # */
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --surface-3: #273549;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.16);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.16);
+      --err: #ef4444;
+      --err-soft: rgba(239, 68, 68, 0.16);
+      --radius: 12px;
+      --header-h: 54px;
+      --nav-h: 62px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .topbar {
+      height: var(--header-h);
+      flex-shrink: 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      gap: 8px;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #052e16;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .save-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    .save-dot.saving {
+      background: var(--warn);
+    }
+
+    .sig-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: #6ee7b7;
+      background: var(--accent-soft);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Main content area */
+    .main {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tab-pane {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .tab-pane.active {
+      display: flex;
+    }
+
+    .scroll-pane {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Buttons & Inputs */
+    button, select, input, textarea {
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #052e16;
+      border-color: transparent;
+    }
+
+    .btn-blue {
+      background: var(--blue);
+      color: #eff6ff;
+      border-color: transparent;
+    }
+
+    .btn-danger {
+      background: var(--err-soft);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-sm {
+      padding: 5px 8px;
+      font-size: 11.5px;
+      border-radius: 7px;
+    }
+
+    .input, .select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--accent);
+    }
+
+    .input[readonly] {
+      opacity: 0.75;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* ===== TAB 1: EDITEUR ===== */
+    .app-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .app-bar select {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 8px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+
+    .file-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      flex-shrink: 0;
+      scrollbar-width: none;
+    }
+
+    .file-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .file-chip.active {
+      background: var(--accent-soft);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      font-weight: 700;
+    }
+
+    .file-chip.has-err {
+      border-color: rgba(239, 68, 68, 0.65);
+      color: #fca5a5;
+    }
+
+    .editor-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      flex-shrink: 0;
+      scrollbar-width: none;
+    }
+
+    .editor-toolbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .find-panel {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .find-panel.open {
+      display: flex;
+    }
+
+    .find-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .find-row input {
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 12px;
+    }
+
+    .editor-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      position: relative;
+      background: #080d1a;
+      overflow: hidden;
+    }
+
+    .line-numbers {
+      width: 42px;
+      flex-shrink: 0;
+      padding: 10px 6px 10px 2px;
+      background: #0d1424;
+      border-right: 1px solid var(--border);
+      color: #64748b;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      text-align: right;
+      user-select: none;
+      overflow: hidden;
+      white-space: pre;
+    }
+
+    .code-area {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      padding: 10px;
+      border: none;
+      outline: none;
+      resize: none;
+      background: transparent;
+      color: #e2e8f0;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      white-space: pre;
+      overflow: auto;
+      tab-size: 2;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .editor-status {
+      height: 28px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      font-size: 11px;
+      color: var(--muted);
+      gap: 8px;
+    }
+
+    .syntax-pill {
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 58%;
+    }
+
+    .syntax-ok {
+      background: var(--accent-soft);
+      color: #6ee7b7;
+    }
+
+    .syntax-err {
+      background: var(--err-soft);
+      color: #fca5a5;
+    }
+
+    .syntax-na {
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+
+    /* ===== TAB 2: APERCU ===== */
+    .preview-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .preview-controls select {
+      flex: 1;
+      min-width: 110px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 12px;
+    }
+
+    .preview-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #162238 0%, #090e1a 100%);
+      padding: 10px;
+      position: relative;
+    }
+
+    .device-frame {
+      background: #020617;
+      border: 3px solid #334155;
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      transform-origin: center center;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .device-bar {
+      height: 18px;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      font-size: 10px;
+      color: #94a3b8;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      flex-shrink: 0;
+    }
+
+    .device-frame iframe {
+      width: 100%;
+      flex: 1;
+      border: none;
+      background: #ffffff;
+    }
+
+    .console-panel {
+      height: 145px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .console-panel.collapsed {
+      height: 34px;
+    }
+
+    .console-head {
+      height: 34px;
+      flex-shrink: 0;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .console-logs {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .log-row {
+      padding: 4px 6px;
+      border-radius: 6px;
+      line-height: 1.35;
+      word-break: break-word;
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+    }
+
+    .log-row.log { background: rgba(148, 163, 184, 0.08); color: #e2e8f0; }
+    .log-row.info { background: var(--blue-soft); color: #93c5fd; }
+    .log-row.warn { background: var(--warn-soft); color: #fcd34d; }
+    .log-row.error { background: var(--err-soft); color: #fca5a5; }
+
+    .log-time {
+      color: var(--muted);
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+
+    .log-loc {
+      margin-left: auto;
+      font-size: 10px;
+      opacity: 0.85;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ===== TAB 3: BUILD ===== */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .summary-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+
+    .summary-label {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .summary-val {
+      font-size: 12px;
+      font-weight: 700;
+      word-break: break-all;
+    }
+
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .check-item.ok { border-color: rgba(16, 185, 129, 0.35); color: #a7f3d0; }
+    .check-item.fail { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+
+    .build-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .build-actions .row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .build-actions .row .btn {
+      flex: 1;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .st-idle { background: var(--surface-2); color: var(--muted); }
+    .st-pending { background: var(--warn-soft); color: #fcd34d; }
+    .st-progress { background: var(--blue-soft); color: #93c5fd; }
+    .st-success { background: var(--accent-soft); color: #6ee7b7; }
+    .st-failure { background: var(--err-soft); color: #fca5a5; }
+
+    .activity-log {
+      max-height: 220px;
+      overflow-y: auto;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      height: var(--nav-h);
+      flex-shrink: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      z-index: 20;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .nav-btn .ico {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+    }
+
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 34px;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: var(--accent);
+    }
+
+    .badge-count {
+      position: absolute;
+      top: 6px;
+      right: calc(50% - 22px);
+      background: var(--err);
+      color: white;
+      font-size: 9.5px;
+      font-weight: 700;
+      min-width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    .badge-count.show {
+      display: flex;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-head h3 {
+      font-size: 15px;
+    }
+
+    .icon-picker-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-preview {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .icon-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-h) + 14px);
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .pw-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pw-row .input {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">KG</div>
+      <div class="brand-text">
+        <div class="brand-title">Kele-GN Studio</div>
+        <div class="brand-sub">
+          <span class="save-dot" id="saveDot"></span>
+          <span id="saveText">Sauvegardé en local</span>
+        </div>
+      </div>
+    </div>
+    <span class="sig-badge"># Kele-GN #</span>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+    <!-- ===== ONGLET 1 : ÉDITEUR ===== -->
+    <section id="tab-editor" class="tab-pane active">
+      <div class="app-bar">
+        <select id="appSelect" aria-label="Sélectionner une application"></select>
+        <button class="btn btn-primary btn-sm" id="btnNewApp" type="button">+ Nouvelle app</button>
+        <button class="btn btn-sm" id="btnAppSettings" type="button" title="Paramètres de l'application">⚙ App</button>
+      </div>
+
+      <div class="file-tabs" id="fileTabs"></div>
+
+      <div class="editor-toolbar">
+        <button class="btn btn-sm" id="btnCopyCode" type="button">📋 Copier</button>
+        <button class="btn btn-sm" id="btnPasteCode" type="button">📥 Coller tout</button>
+        <button class="btn btn-sm" id="btnToggleFind" type="button">🔍 Chercher</button>
+        <button class="btn btn-sm" id="btnCheckSyntax" type="button">✓ Syntaxe</button>
+        <button class="btn btn-sm" id="btnDownloadFile" type="button">⬇ Fichier</button>
+        <button class="btn btn-sm" id="btnExportZip" type="button">🗜 ZIP</button>
+        <button class="btn btn-sm" id="btnRenameFile" type="button">✏ Renommer</button>
+        <button class="btn btn-danger btn-sm" id="btnDeleteFile" type="button">🗑</button>
+      </div>
+
+      <div class="find-panel" id="findPanel">
+        <div class="find-row">
+          <input id="findInput" type="text" placeholder="Rechercher..." />
+          <span id="findCount" class="hint" style="min-width:44px;text-align:center;">0</span>
+          <button class="btn btn-sm" id="btnFindNext" type="button">Suivant</button>
+          <button class="btn btn-sm" id="btnCloseFind" type="button">✕</button>
+        </div>
+        <div class="find-row">
+          <input id="replaceInput" type="text" placeholder="Remplacer par..." />
+          <button class="btn btn-sm" id="btnReplaceOne" type="button">Remplacer</button>
+          <button class="btn btn-primary btn-sm" id="btnReplaceAll" type="button">Tout</button>
+        </div>
+      </div>
+
+      <div class="editor-wrap">
+        <div class="line-numbers" id="lineNumbers">1</div>
+        <textarea id="codeEditor" class="code-area" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>
+      </div>
+
+      <div class="editor-status">
+        <span id="editorStats">0 lignes • 0 car.</span>
+        <span id="syntaxBadge" class="syntax-pill syntax-na">HTML</span>
+      </div>
+    </section>
+
+    <!-- ===== ONGLET 2 : APERÇU ===== -->
+    <section id="tab-preview" class="tab-pane">
+      <div class="preview-controls">
+        <button class="btn btn-primary btn-sm" id="btnReloadPreview" type="button">↻ Recharger</button>
+        <button class="btn btn-sm" id="btnOrientation" type="button">📱 Portrait</button>
+        <select id="screenSizeSelect" aria-label="Taille d'écran">
+          <option value="standard">Standard (390×720)</option>
+          <option value="small">Petit écran (320×568)</option>
+          <option value="large">Grand écran (430×840)</option>
+          <option value="tablet">Tablette (768×1024)</option>
+        </select>
+      </div>
+
+      <div class="preview-stage" id="previewStage">
+        <div class="device-frame" id="deviceFrame">
+          <div class="device-bar">
+            <span id="deviceLabel">Standard • 390×720</span>
+            <span># Kele-GN #</span>
+          </div>
+          <iframe id="previewFrame" sandbox="allow-scripts allow-forms allow-modals allow-popups" title="Aperçu mobile"></iframe>
+        </div>
+      </div>
+
+      <div class="console-panel" id="consolePanel">
+        <div class="console-head">
+          <button class="btn btn-sm" id="btnToggleConsole" type="button" style="border:none;background:transparent;padding:0;">
+            ▾ Console (<span id="consoleCount">0</span>)
+          </button>
+          <button class="btn btn-sm" id="btnClearConsole" type="button">Vider</button>
+        </div>
+        <div class="console-logs" id="consoleLogs"></div>
+      </div>
+    </section>
+
+    <!-- ===== ONGLET 3 : BUILD ===== -->
+    <section id="tab-build" class="tab-pane">
+      <div class="scroll-pane">
+        <div class="card">
+          <div class="card-title">
+            <span>Résumé de compilation</span>
+            <span class="sig-badge"># Kele-GN #</span>
+          </div>
+          <div class="summary-grid" id="buildSummary"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Contrôles automatiques</span>
+            <button class="btn btn-sm" id="btnRecheck" type="button">Revérifier</button>
+          </div>
+          <div class="check-list" id="checkList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Actions GitHub</span>
+            <span id="buildStatusBadge" class="status-badge st-idle">En attente</span>
+          </div>
+          <div class="build-actions">
+            <button class="btn btn-primary" id="btnPushAndBuild" type="button">🚀 Envoyer &amp; Compiler l'APK</button>
+            <div class="row">
+              <button class="btn btn-blue" id="btnPushOnly" type="button">⬆ Envoyer seulement</button>
+              <button class="btn" id="btnRefreshBuild" type="button">↻ Actualiser le build</button>
+            </div>
+          </div>
+          <div id="buildResultBox" class="hint">Aucun build lancé dans cette session.</div>
+          <a id="buildRunLink" class="btn btn-sm" href="#" target="_blank" rel="noopener noreferrer" style="display:none;text-decoration:none;">
+            ↗ Ouvrir sur GitHub pour télécharger l'APK
+          </a>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Journal d'activité</span>
+            <button class="btn btn-sm" id="btnClearActivity" type="button">Vider</button>
+          </div>
+          <div class="activity-log" id="activityLog"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ONGLET 4 : RÉGLAGES ===== -->
+    <section id="tab-settings" class="tab-pane">
+      <div class="scroll-pane">
+        <div class="card">
+          <div class="card-title">Configuration GitHub unique</div>
+          <div class="field">
+            <label for="cfgRepo">Dépôt GitHub (owner/repo)</label>
+            <input id="cfgRepo" class="input" type="text" placeholder="kele224/kele-gn-studio" />
+          </div>
+          <div class="field">
+            <label for="cfgBranch">Branche</label>
+            <input id="cfgBranch" class="input" type="text" placeholder="main" />
+          </div>
+          <div class="field">
+            <label for="cfgWorkflow">Workflow par défaut</label>
+            <input id="cfgWorkflow" class="input" type="text" placeholder="build-capacitor.yml" />
+          </div>
+          <div class="field">
+            <label for="cfgSignature">Signature obligatoire</label>
+            <input id="cfgSignature" class="input" type="text" value="# Kele-GN #" readonly />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Token GitHub (PAT) — Stockage local uniquement</div>
+          <div class="field">
+            <label for="cfgToken">Personal Access Token (droits : <code>repo</code> + <code>workflow</code>)</label>
+            <div class="pw-row">
+              <input id="cfgToken" class="input" type="password" placeholder="ghp_..." autocomplete="off" />
+              <button class="btn" id="btnToggleToken" type="button">👁</button>
+            </div>
+          </div>
+          <p class="hint">
+            Votre token reste stocké <strong>uniquement sur ce téléphone</strong> (localStorage). Il n'est jamais écrit en dur ni envoyé dans le dépôt GitHub.
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary" id="btnSaveSettings" type="button">💾 Sauvegarder</button>
+            <button class="btn btn-blue" id="btnTestToken" type="button">🔌 Tester la connexion</button>
+            <button class="btn btn-danger" id="btnResetSettings" type="button">Réinitialiser</button>
+          </div>
+          <div id="tokenTestResult" class="hint"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Guide rapide (100 % gratuit sur téléphone)</div>
+          <p class="hint">
+            1. Sur GitHub : <strong>Settings → Developer settings → Personal access tokens → Tokens (classic)</strong>.<br />
+            2. Générez un token avec les cases <strong>repo</strong> et <strong>workflow</strong> cochées.<br />
+            3. Collez-le ci-dessus et appuyez sur <strong>Sauvegarder</strong>.<br />
+            4. Chaque nouvelle application est créée dans <code>apps/&lt;nom&gt;/</code> sans jamais changer de dépôt.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav" aria-label="Navigation principale">
+    <button class="nav-btn active" data-tab="editor" type="button">
+      <span class="ico">💻</span>
+      <span>Éditeur</span>
+    </button>
+    <button class="nav-btn" data-tab="preview" type="button">
+      <span class="ico">📱</span>
+      <span>Aperçu</span>
+      <span class="badge-count" id="errBadge">0</span>
+    </button>
+    <button class="nav-btn" data-tab="build" type="button">
+      <span class="ico">🚀</span>
+      <span>Build</span>
+    </button>
+    <button class="nav-btn" data-tab="settings" type="button">
+      <span class="ico">⚙️</span>
+      <span>Réglages</span>
+    </button>
+  </nav>
+
+  <!-- MODAL NOUVELLE APP / PARAMÈTRES APP -->
+  <div class="modal-backdrop" id="appModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="appModalTitle">Paramètres de l'application</h3>
+        <button class="btn btn-sm" id="btnCloseAppModal" type="button">✕</button>
+      </div>
+
+      <div class="field">
+        <label for="mAppName">Nom de l'application</label>
+        <input id="mAppName" class="input" type="text" placeholder="Ex: Ma Super App" />
+      </div>
+
+      <div class="field">
+        <label>Icône (emoji ou image PNG/JPG)</label>
+        <div class="icon-picker-row">
+          <div class="icon-preview" id="mIconPreview">📱</div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
+            <input id="mAppIcon" class="input" type="text" placeholder="📱" maxlength="4" />
+            <input id="mAppIconFile" type="file" accept="image/png,image/jpeg,image/webp" style="font-size:11.5px;" />
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="mAppId">ID unique Android</label>
+        <input id="mAppId" class="input" type="text" placeholder="com.kelegn.masuperapp" />
+      </div>
+
+      <div class="field">
+        <label for="mAppFolder">Dossier GitHub cible</label>
+        <input id="mAppFolder" class="input" type="text" placeholder="apps/ma-super-app" />
+      </div>
+
+      <div class="field">
+        <label for="mAppWorkflow">Workflow GitHub Actions</label>
+        <select id="mAppWorkflow" class="select">
+          <option value="build-capacitor.yml">build-capacitor.yml (HTML / CSS / JS / TS / React → APK)</option>
+          <option value="build-flutter.yml">build-flutter.yml (Flutter / Dart → APK)</option>
+          <option value="build-kotlin.yml">build-kotlin.yml (Kotlin / Java Android → APK)</option>
+          <option value="build-python.yml">build-python.yml (Python / Kivy → APK)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Signature interne</label>
+        <input class="input" type="text" value="# Kele-GN #" readonly />
+      </div>
+
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+        <button class="btn btn-danger" id="btnDeleteApp" type="button" style="margin-right:auto;">Supprimer</button>
+        <button class="btn" id="btnCancelAppModal" type="button">Annuler</button>
+        <button class="btn btn-primary" id="btnSaveAppModal" type="button">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL NOUVEAU / RENOMMER FICHIER -->
+  <div class="modal-backdrop" id="fileModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="fileModalTitle">Nouveau fichier</h3>
+        <button class="btn btn-sm" id="btnCloseFileModal" type="button">✕</button>
+      </div>
+      <div class="field">
+        <label for="mFileName">Nom du fichier (ex: script.js, main.dart, MainActivity.kt, utils.py)</label>
+        <input id="mFileName" class="input" type="text" placeholder="nouveau.js" />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn" id="btnCancelFileModal" type="button">Annuler</button>
+        <button class="btn btn-primary" id="btnConfirmFileModal" type="button">Valider</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ============================================================
+       KELE-GN STUDIO — # Kele-GN #
+       Environnement autonome mobile Web/PWA & APK GitHub Actions
+       ============================================================ */
+    const SIGNATURE = "# Kele-GN #";
+    const STORAGE_KEY = "kelegn_studio_state_v1";
+    const SETTINGS_KEY = "kelegn_studio_settings_v1";
+
+    const DEFAULT_SETTINGS = {
+      repo: "kele224/kele-gn-studio",
+      branch: "main",
+      workflow: "build-capacitor.yml",
+      token: ""
+    };
+
+    const SCREEN_SIZES = {
+      standard: { w: 390, h: 720, label: "Standard" },
+      small: { w: 320, h: 568, label: "Petit écran" },
+      large: { w: 430, h: 840, label: "Grand écran" },
+      tablet: { w: 768, h: 1024, label: "Tablette" }
+    };
+
+    function createStarterFiles(name, id, iconEmoji) {
+      const safeName = name || "Mon App";
+      const safeId = id || "com.kelegn.monapp";
+      const emoji = iconEmoji || "📱";
+      return {
+        "index.html": `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${safeName} — ${SIGNATURE}</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="header">
+    <h1>${emoji} ${safeName}</h1>
+    <span class="badge">${SIGNATURE}</span>
+  </header>
+  <main class="container">
+    <div class="card">
+      <h2>Bienvenue dans ${safeName}</h2>
+      <p>ID Android : <code>${safeId}</code></p>
+      <p id="counterText">Compteur : 0</p>
+      <button id="btnCount" type="button">Incrémenter (+1)</button>
+    </div>
+  </main>
+  <footer>${safeName} • ${SIGNATURE}</footer>
+  <script src="app.js"><\/script>
+</body>
+</html>`,
+        "styles.css": `/* ${safeName} — ${SIGNATURE} */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #0b1314;
+  color: #f1f5f9;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: #132224;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.header h1 { font-size: 1.15rem; }
+.badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #6ee7b7;
+  background: rgba(16,185,129,0.18);
+  padding: 4px 8px;
+  border-radius: 999px;
+}
+.container { flex: 1; padding: 16px; display: grid; place-items: center; }
+.card {
+  width: 100%;
+  max-width: 360px;
+  background: #132224;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+}
+button {
+  background: #10b981;
+  color: #052e16;
+  border: none;
+  border-radius: 10px;
+  padding: 12px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+footer {
+  text-align: center;
+  font-size: 0.75rem;
+  color: #94a3b8;
+  padding: 12px;
+}`,
+        "app.js": `// ${safeName} — ${SIGNATURE}
+const KEY = "${safeId.replace(/[^a-zA-Z0-9_]/g, "_")}_count";
+let count = 0;
+
+try {
+  count = Number(localStorage.getItem(KEY) || "0");
+} catch (e) {
+  console.warn("Stockage local non disponible:", e.message);
+}
+
+const counterText = document.getElementById("counterText");
+const btnCount = document.getElementById("btnCount");
+
+function render() {
+  if (counterText) counterText.textContent = "Compteur : " + count;
+}
+
+if (btnCount) {
+  btnCount.addEventListener("click", () => {
+    count += 1;
+    try { localStorage.setItem(KEY, String(count)); } catch (_) {}
+    render();
+    console.log("Nouveau compteur:", count);
+  });
+}
+
+render();
+console.log("${safeName} démarrée — ${SIGNATURE}");`,
+        "manifest.json": JSON.stringify({
+          name: safeName,
+          short_name: safeName.slice(0, 12),
+          description: `${safeName} — ${SIGNATURE}`,
+          start_url: "./index.html",
+          display: "standalone",
+          background_color: "#0b1314",
+          theme_color: "#10b981",
+          icons: [{ src: "icon.png", sizes: "192x192", type: "image/png" }]
+        }, null, 2),
+        "sw.js": `// Service Worker — ${safeName} — ${SIGNATURE}
+const CACHE = "${safeId}-v1";
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "./index.html", "./styles.css", "./app.js"])).catch(() => {}));
+});
+self.addEventListener("fetch", e => {
+  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+});`
+      };
+    }
+
+    function createDefaultState() {
+      return {
+        activeAppId: "kg-coran",
+        activeFile: "index.html",
+        apps: [
+          {
+            uid: "kg-coran",
+            name: "KG Coran",
+            icon: "📖",
+            iconDataUrl: "",
+            androidId: "com.kelegn.kgcoran",
+            folder: "apps/kg-coran",
+            workflow: "build-capacitor.yml",
+            signature: SIGNATURE,
+            files: createStarterFiles("KG Coran", "com.kelegn.kgcoran", "📖")
+          }
+        ]
+      };
+    }
+
+    /* ===== ÉTAT ===== */
+    let settings = loadSettings();
+    let state = loadState();
+    let isLandscape = false;
+    let previewErrors = 0;
+    let consoleEntries = [];
+    let activityEntries = [];
+    let saveTimer = null;
+    let lastRunUrl = "";
+    let appModalMode = "edit"; // "new" | "edit"
+    let fileModalMode = "new"; // "new" | "rename"
+    let pendingIconDataUrl = "";
+    let findCursor = 0;
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        if (!raw) return { ...DEFAULT_SETTINGS };
+        return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+      } catch (_) {
+        return { ...DEFAULT_SETTINGS };
+      }
+    }
+
+    function saveSettingsToStorage() {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed.apps || !parsed.apps.length) return createDefaultState();
+        return parsed;
+      } catch (_) {
+        return createDefaultState();
+      }
+    }
+
+    function scheduleSave() {
+      const dot = document.getElementById("saveDot");
+      const txt = document.getElementById("saveText");
+      dot.classList.add("saving");
+      txt.textContent = "Sauvegarde...";
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          dot.classList.remove("saving");
+          txt.textContent = "Sauvegardé en local";
+        } catch (err) {
+          txt.textContent = "Erreur stockage";
+          showToast("Espace local insuffisant");
+        }
+      }, 300);
+    }
+
+    function getActiveApp() {
+      return state.apps.find(a => a.uid === state.activeAppId) || state.apps[0];
+    }
+
+    function getActiveFileName() {
+      const app = getActiveApp();
+      const names = Object.keys(app.files);
+      if (!app.files[state.activeFile]) {
+        state.activeFile = names[0] || "";
+      }
+      return state.activeFile;
+    }
+
+    function slugify(str) {
+      return (str || "app")
+        .toLowerCase()
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "app";
+    }
+
+    function nowTime() {
+      const d = new Date();
+      return d.toTimeString().slice(0, 8);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2300);
+    }
+
+    function logActivity(msg, level = "info") {
+      activityEntries.push({ time: nowTime(), msg, level });
+      renderActivityLog();
+    }
+
+    function renderActivityLog() {
+      const box = document.getElementById("activityLog");
+      if (!activityEntries.length) {
+        box.innerHTML = `<div class="hint">Aucune activité enregistrée.</div>`;
+        return;
+      }
+      box.innerHTML = activityEntries.map(e => {
+        const color = e.level === "error" ? "#fca5a5" : e.level === "success" ? "#6ee7b7" : e.level === "warn" ? "#fcd34d" : "#cbd5e1";
+        return `<div style="color:${color};"><span style="color:#64748b;">[${e.time}]</span> ${escapeHtml(e.msg)}</div>`;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /* ===== VALIDATION SYNTAXE ===== */
+    function checkFileSyntax(fileName, content) {
+      const lower = fileName.toLowerCase();
+      if (lower.endsWith(".json")) {
+        try {
+          JSON.parse(content);
+          return { type: "json", ok: true, message: "JSON valide" };
+        } catch (err) {
+          return { type: "json", ok: false, message: "JSON: " + err.message };
+        }
+      }
+      if (lower.endsWith(".js") || lower.endsWith(".mjs")) {
+        try {
+          new Function(content);
+          return { type: "js", ok: true, message: "JS valide" };
+        } catch (err) {
+          return { type: "js", ok: false, message: "JS: " + err.message };
+        }
+      }
+      const ext = lower.includes(".") ? lower.split(".").pop().toUpperCase() : "TXT";
+      return { type: "other", ok: true, message: ext };
+    }
+
+    function runAllChecks(app) {
+      const results = [];
+      const files = app.files || {};
+      const hasIndex = typeof files["index.html"] === "string" && files["index.html"].trim().length > 0;
+      results.push({
+        ok: hasIndex,
+        label: "index.html présent",
+        detail: hasIndex ? "Fichier principal trouvé." : "Critique : index.html est manquant ou vide."
+      });
+
+      const hasManifest = typeof files["manifest.json"] === "string" && files["manifest.json"].trim().length > 0;
+      results.push({
+        ok: hasManifest,
+        label: "manifest.json présent",
+        detail: hasManifest ? "Manifest PWA trouvé." : "Critique : manifest.json est manquant ou vide."
+      });
+
+      Object.keys(files).forEach(name => {
+        const lower = name.toLowerCase();
+        if (lower.endsWith(".js") || lower.endsWith(".mjs") || lower.endsWith(".json")) {
+          const check = checkFileSyntax(name, files[name]);
+          results.push({
+            ok: check.ok,
+            label: `Syntaxe ${name}`,
+            detail: check.ok ? check.message : check.message
+          });
+        }
+      });
+
+      return results;
+    }
+
+    /* ===== RENDU ÉDITEUR ===== */
+    function renderAppSelector() {
+      const sel = document.getElementById("appSelect");
+      sel.innerHTML = state.apps.map(a =>
+        `<option value="${escapeHtml(a.uid)}" ${a.uid === state.activeAppId ? "selected" : ""}>${escapeHtml(a.icon || "📱")} ${escapeHtml(a.name)}</option>`
+      ).join("");
+    }
+
+    function renderFileTabs() {
+      const app = getActiveApp();
+      const active = getActiveFileName();
+      const container = document.getElementById("fileTabs");
+      const chips = Object.keys(app.files).map(name => {
+        const check = checkFileSyntax(name, app.files[name]);
+        const cls = ["file-chip"];
+        if (name === active) cls.push("active");
+        if (!check.ok) cls.push("has-err");
+        return `<button class="${cls.join(" ")}" data-file="${escapeHtml(name)}" type="button">${!check.ok ? "⚠ " : ""}${escapeHtml(name)}</button>`;
+      }).join("");
+      container.innerHTML = chips + `<button class="file-chip" id="btnAddFile" type="button" style="color:var(--accent);">+ Fichier</button>`;
+
+      container.querySelectorAll("[data-file]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeFile = btn.dataset.file;
+          scheduleSave();
+          renderEditor();
+        });
+      });
+      document.getElementById("btnAddFile").addEventListener("click", () => openFileModal("new"));
+    }
+
+    function updateLineNumbers() {
+      const ta = document.getElementById("codeEditor");
+      const gutter = document.getElementById("lineNumbers");
+      const lines = ta.value.split("\n").length;
+      let nums = "";
+      for (let i = 1; i <= lines; i++) nums += i + "\n";
+      gutter.textContent = nums;
+      gutter.scrollTop = ta.scrollTop;
+      document.getElementById("editorStats").textContent = `${lines} ligne${lines > 1 ? "s" : ""} • ${ta.value.length} car.`;
+    }
+
+    function updateSyntaxBadge() {
+      const app = getActiveApp();
+      const fname = getActiveFileName();
+      const badge = document.getElementById("syntaxBadge");
+      if (!fname) {
+        badge.className = "syntax-pill syntax-na";
+        badge.textContent = "—";
+        return;
+      }
+      const res = checkFileSyntax(fname, app.files[fname] || "");
+      if (res.type === "other") {
+        badge.className = "syntax-pill syntax-na";
+        badge.textContent = res.message;
+      } else if (res.ok) {
+        badge.className = "syntax-pill syntax-ok";
+        badge.textContent = "✓ " + res.message;
+      } else {
+        badge.className = "syntax-pill syntax-err";
+        badge.textContent = "✗ " + res.message;
+      }
+    }
+
+    function renderEditor() {
+      renderAppSelector();
+      renderFileTabs();
+      const app = getActiveApp();
+      const fname = getActiveFileName();
+      const ta = document.getElementById("codeEditor");
+      ta.value = fname ? (app.files[fname] ?? "") : "";
+      updateLineNumbers();
+      updateSyntaxBadge();
+    }
+
+    /* ===== ÉDITEUR ÉVÉNEMENTS ===== */
+    const codeEditor = document.getElementById("codeEditor");
+    codeEditor.addEventListener("input", () => {
+      const app = getActiveApp();
+      const fname = getActiveFileName();
+      if (!fname) return;
+      app.files[fname] = codeEditor.value;
+      updateLineNumbers();
+      updateSyntaxBadge();
+      scheduleSave();
+    });
+
+    codeEditor.addEventListener("scroll", () => {
+      document.getElementById("lineNumbers").scrollTop = codeEditor.scrollTop;
+    });
+
+    codeEditor.addEventListener("keydown", e => {
+      if (e.key === "Tab") {
+        e.preventDefault();
+        const start = codeEditor.selectionStart;
+        const end = codeEditor.selectionEnd;
+        codeEditor.value = codeEditor.value.substring(0, start) + "  " + codeEditor.value.substring(end);
+        codeEditor.selectionStart = codeEditor.selectionEnd = start + 2;
+        codeEditor.dispatchEvent(new Event("input"));
+      }
+    });
+
+    document.getElementById("appSelect").addEventListener("change", e => {
+      state.activeAppId = e.target.value;
+      state.activeFile = "index.html";
+      scheduleSave();
+      renderEditor();
+      renderBuildTab();
+    });
+
+    /* Copier / Coller tout */
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (_) {
+        const tmp = document.createElement("textarea");
+        tmp.value = text;
+        tmp.style.position = "fixed";
+        tmp.style.opacity = "0";
+        document.body.appendChild(tmp);
+        tmp.focus();
+        tmp.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(tmp);
+        return ok;
+      }
+    }
+
+    document.getElementById("btnCopyCode").addEventListener("click", async () => {
+      const ok = await copyText(codeEditor.value);
+      showToast(ok ? "Code copié dans le presse-papiers" : "Copie impossible");
+    });
+
+    document.getElementById("btnPasteCode").addEventListener("click", async () => {
+      try {
+        const txt = await navigator.clipboard.readText();
+        if (typeof txt !== "string") throw new Error("empty");
+        codeEditor.value = txt;
+        codeEditor.dispatchEvent(new Event("input"));
+        showToast("Contenu collé et remplacé");
+      } catch (_) {
+        showToast("Autorisez le presse-papiers ou collez dans l'éditeur");
+      }
+    });
+
+    /* Rechercher & Remplacer */
+    const findPanel = document.getElementById("findPanel");
+    const findInput = document.getElementById("findInput");
+    const replaceInput = document.getElementById("replaceInput");
+    const findCount = document.getElementById("findCount");
+
+    function updateFindCount() {
+      const q = findInput.value;
+      if (!q) { findCount.textContent = "0"; return; }
+      const txt = codeEditor.value;
+      let count = 0, idx = 0;
+      while ((idx = txt.indexOf(q, idx)) !== -1) {
+        count++;
+        idx += q.length;
+      }
+      findCount.textContent = String(count);
+    }
+
+    document.getElementById("btnToggleFind").addEventListener("click", () => {
+      findPanel.classList.toggle("open");
+      if (findPanel.classList.contains("open")) {
+        findInput.focus();
+        updateFindCount();
+      }
+    });
+    document.getElementById("btnCloseFind").addEventListener("click", () => findPanel.classList.remove("open"));
+    findInput.addEventListener("input", () => { findCursor = 0; updateFindCount(); });
+
+    document.getElementById("btnFindNext").addEventListener("click", () => {
+      const q = findInput.value;
+      if (!q) return;
+      const txt = codeEditor.value;
+      let idx = txt.indexOf(q, findCursor);
+      if (idx === -1) idx = txt.indexOf(q, 0);
+      if (idx === -1) { showToast("Introuvable"); return; }
+      codeEditor.focus();
+      codeEditor.setSelectionRange(idx, idx + q.length);
+      findCursor = idx + q.length;
+      updateFindCount();
+    });
+
+    document.getElementById("btnReplaceOne").addEventListener("click", () => {
+      const q = findInput.value;
+      if (!q) return;
+      const start = codeEditor.selectionStart;
+      const end = codeEditor.selectionEnd;
+      if (codeEditor.value.substring(start, end) === q) {
+        codeEditor.value = codeEditor.value.substring(0, start) + replaceInput.value + codeEditor.value.substring(end);
+        codeEditor.dispatchEvent(new Event("input"));
+        findCursor = start + replaceInput.value.length;
+        updateFindCount();
+      } else {
+        document.getElementById("btnFindNext").click();
+      }
+    });
+
+    document.getElementById("btnReplaceAll").addEventListener("click", () => {
+      const q = findInput.value;
+      if (!q) return;
+      const parts = codeEditor.value.split(q);
+      const count = parts.length - 1;
+      if (!count) { showToast("Aucune occurrence"); return; }
+      codeEditor.value = parts.join(replaceInput.value);
+      codeEditor.dispatchEvent(new Event("input"));
+      updateFindCount();
+      showToast(`${count} remplacement(s) effectué(s)`);
+    });
+
+    document.getElementById("btnCheckSyntax").addEventListener("click", () => {
+      const app = getActiveApp();
+      const fname = getActiveFileName();
+      const res = checkFileSyntax(fname, app.files[fname] || "");
+      updateSyntaxBadge();
+      renderFileTabs();
+      showToast(res.ok ? `✓ ${fname} : ${res.message}` : `✗ ${res.message}`);
+    });
+
+    /* Télécharger fichier & Archive ZIP pure JS */
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    document.getElementById("btnDownloadFile").addEventListener("click", () => {
+      const fname = getActiveFileName();
+      if (!fname) return;
+      downloadBlob(new Blob([codeEditor.value], { type: "text/plain;charset=utf-8" }), fname);
+      showToast(`Téléchargement : ${fname}`);
+    });
+
+    // CRC32 + ZIP builder (Store method 0, zero external dependency)
+    const CRC_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      return t;
+    })();
+
+    function crc32(bytes) {
+      let c = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    }
+
+    function buildZipBlob(fileMap) {
+      const enc = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      Object.entries(fileMap).forEach(([name, data]) => {
+        const nameBytes = enc.encode(name);
+        const contentBytes = data instanceof Uint8Array ? data : enc.encode(String(data));
+        const crc = crc32(contentBytes);
+
+        const lh = new ArrayBuffer(30 + nameBytes.length);
+        const lv = new DataView(lh);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, contentBytes.length, true);
+        lv.setUint32(22, contentBytes.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        new Uint8Array(lh, 30).set(nameBytes);
+
+        const ch = new ArrayBuffer(46 + nameBytes.length);
+        const cv = new DataView(ch);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, contentBytes.length, true);
+        cv.setUint32(24, contentBytes.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        new Uint8Array(ch, 46).set(nameBytes);
+
+        localParts.push(new Uint8Array(lh), contentBytes);
+        centralParts.push(new Uint8Array(ch));
+        offset += lh.byteLength + contentBytes.length;
+      });
+
+      const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+      const count = centralParts.length;
+      const eocd = new ArrayBuffer(22);
+      const ev = new DataView(eocd);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, count, true);
+      ev.setUint16(10, count, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], { type: "application/zip" });
+    }
+
+    function dataUrlToUint8(dataUrl) {
+      const base64 = dataUrl.split(",")[1] || "";
+      const bin = atob(base64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return arr;
+    }
+
+    document.getElementById("btnExportZip").addEventListener("click", () => {
+      const app = getActiveApp();
+      const map = {};
+      const prefix = (app.folder || "apps/" + slugify(app.name)).replace(/\/+$/, "");
+      Object.entries(app.files).forEach(([k, v]) => { map[`${prefix}/${k}`] = v; });
+      if (app.iconDataUrl) {
+        map[`${prefix}/icon.png`] = dataUrlToUint8(app.iconDataUrl);
+      }
+      const blob = buildZipBlob(map);
+      downloadBlob(blob, `${slugify(app.name)}-kelegn.zip`);
+      showToast("Archive ZIP téléchargée !");
+    });
+
+    /* ===== MODALE FICHIER ===== */
+    const fileModal = document.getElementById("fileModal");
+    function openFileModal(mode) {
+      fileModalMode = mode;
+      document.getElementById("fileModalTitle").textContent = mode === "new" ? "Nouveau fichier" : "Renommer le fichier";
+      document.getElementById("mFileName").value = mode === "rename" ? getActiveFileName() : "";
+      fileModal.classList.add("open");
+      setTimeout(() => document.getElementById("mFileName").focus(), 50);
+    }
+    function closeFileModal() { fileModal.classList.remove("open"); }
+    document.getElementById("btnCloseFileModal").addEventListener("click", closeFileModal);
+    document.getElementById("btnCancelFileModal").addEventListener("click", closeFileModal);
+    document.getElementById("btnRenameFile").addEventListener("click", () => openFileModal("rename"));
+
+    document.getElementById("btnConfirmFileModal").addEventListener("click", () => {
+      const app = getActiveApp();
+      const name = document.getElementById("mFileName").value.trim().replace(/^\/+/, "");
+      if (!name) { showToast("Nom invalide"); return; }
+      if (fileModalMode === "new") {
+        if (app.files[name] !== undefined) { showToast("Ce fichier existe déjà"); return; }
+        app.files[name] = name.endsWith(".json") ? "{\n  \n}" : `/* ${name} — ${SIGNATURE} */\n`;
+        state.activeFile = name;
+        showToast(`Fichier ${name} créé`);
+      } else {
+        const old = getActiveFileName();
+        if (name !== old) {
+          if (app.files[name] !== undefined) { showToast("Nom déjà utilisé"); return; }
+          app.files[name] = app.files[old];
+          delete app.files[old];
+          state.activeFile = name;
+          showToast(`Renommé en ${name}`);
+        }
+      }
+      scheduleSave();
+      closeFileModal();
+      renderEditor();
+    });
+
+    document.getElementById("btnDeleteFile").addEventListener("click", () => {
+      const app = getActiveApp();
+      const fname = getActiveFileName();
+      if (!fname) return;
+      if (Object.keys(app.files).length <= 1) { showToast("Impossible de supprimer le dernier fichier"); return; }
+      if (!confirm(`Supprimer définitivement « ${fname} » ?`)) return;
+      delete app.files[fname];
+      state.activeFile = Object.keys(app.files)[0];
+      scheduleSave();
+      renderEditor();
+      showToast(`Fichier ${fname} supprimé`);
+    });
+
+    /* ===== MODALE APPLICATION ===== */
+    const appModal = document.getElementById("appModal");
+    function updateModalIconPreview(emoji, dataUrl) {
+      const prev = document.getElementById("mIconPreview");
+      if (dataUrl) {
+        prev.innerHTML = `<img src="${dataUrl}" alt="Icône" />`;
+      } else {
+        prev.textContent = emoji || "📱";
+      }
+    }
+
+    function openAppModal(mode) {
+      appModalMode = mode;
+      const app = getActiveApp();
+      document.getElementById("appModalTitle").textContent = mode === "new" ? "Nouvelle application" : "Paramètres de l'application";
+      document.getElementById("btnDeleteApp").style.display = mode === "edit" && state.apps.length > 1 ? "inline-flex" : "none";
+      document.getElementById("mAppIconFile").value = "";
+
+      if (mode === "new") {
+        document.getElementById("mAppName").value = "";
+        document.getElementById("mAppIcon").value = "🚀";
+        pendingIconDataUrl = "";
+        document.getElementById("mAppId").value = "com.kelegn.nouvelleapp";
+        document.getElementById("mAppFolder").value = "apps/nouvelle-app";
+        document.getElementById("mAppWorkflow").value = settings.workflow || "build-capacitor.yml";
+        updateModalIconPreview("🚀", "");
+      } else {
+        document.getElementById("mAppName").value = app.name;
+        document.getElementById("mAppIcon").value = app.icon || "📱";
+        pendingIconDataUrl = app.iconDataUrl || "";
+        document.getElementById("mAppId").value = app.androidId;
+        document.getElementById("mAppFolder").value = app.folder;
+        document.getElementById("mAppWorkflow").value = app.workflow || "build-capacitor.yml";
+        updateModalIconPreview(app.icon, pendingIconDataUrl);
+      }
+      appModal.classList.add("open");
+    }
+
+    function closeAppModal() { appModal.classList.remove("open"); }
+    document.getElementById("btnNewApp").addEventListener("click", () => openAppModal("new"));
+    document.getElementById("btnAppSettings").addEventListener("click", () => openAppModal("edit"));
+    document.getElementById("btnCloseAppModal").addEventListener("click", closeAppModal);
+    document.getElementById("btnCancelAppModal").addEventListener("click", closeAppModal);
+
+    document.getElementById("mAppName").addEventListener("input", e => {
+      if (appModalMode === "new") {
+        const s = slugify(e.target.value);
+        document.getElementById("mAppFolder").value = `apps/${s}`;
+        document.getElementById("mAppId").value = `com.kelegn.${s.replace(/-/g, "")}`;
+      }
+    });
+
+    document.getElementById("mAppIcon").addEventListener("input", e => {
+      pendingIconDataUrl = "";
+      updateModalIconPreview(e.target.value, "");
+    });
+
+    document.getElementById("mAppIconFile").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingIconDataUrl = String(reader.result);
+        updateModalIconPreview(document.getElementById("mAppIcon").value, pendingIconDataUrl);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("btnSaveAppModal").addEventListener("click", () => {
+      const name = document.getElementById("mAppName").value.trim();
+      const icon = document.getElementById("mAppIcon").value.trim() || "📱";
+      const androidId = document.getElementById("mAppId").value.trim();
+      const folder = document.getElementById("mAppFolder").value.trim().replace(/\/+$/, "");
+      const workflow = document.getElementById("mAppWorkflow").value;
+
+      if (!name || !androidId || !folder) {
+        showToast("Veuillez remplir tous les champs obligatoires");
+        return;
+      }
+
+      if (appModalMode === "new") {
+        const uid = slugify(name) + "-" + Date.now().toString(36).slice(-4);
+        const newApp = {
+          uid,
+          name,
+          icon,
+          iconDataUrl: pendingIconDataUrl,
+          androidId,
+          folder,
+          workflow,
+          signature: SIGNATURE,
+          files: createStarterFiles(name, androidId, icon)
+        };
+        state.apps.push(newApp);
+        state.activeAppId = uid;
+        state.activeFile = "index.html";
+        showToast(`Application « ${name} » créée !`);
+      } else {
+        const app = getActiveApp();
+        app.name = name;
+        app.icon = icon;
+        app.iconDataUrl = pendingIconDataUrl;
+        app.androidId = androidId;
+        app.folder = folder;
+        app.workflow = workflow;
+        app.signature = SIGNATURE;
+        showToast("Paramètres de l'app mis à jour");
+      }
+
+      scheduleSave();
+      closeAppModal();
+      renderEditor();
+      renderBuildTab();
+    });
+
+    document.getElementById("btnDeleteApp").addEventListener("click", () => {
+      if (state.apps.length <= 1) return;
+      const app = getActiveApp();
+      if (!confirm(`Supprimer l'application « ${app.name} » du studio local ?`)) return;
+      state.apps = state.apps.filter(a => a.uid !== app.uid);
+      state.activeAppId = state.apps[0].uid;
+      state.activeFile = Object.keys(state.apps[0].files)[0] || "index.html";
+      scheduleSave();
+      closeAppModal();
+      renderEditor();
+      renderBuildTab();
+      showToast("Application supprimée localement");
+    });
+
+    /* ===== ONGLET 2 : APERÇU EN DIRECT ===== */
+    function layoutDeviceFrame() {
+      const stage = document.getElementById("previewStage");
+      const frame = document.getElementById("deviceFrame");
+      const sizeKey = document.getElementById("screenSizeSelect").value;
+      const cfg = SCREEN_SIZES[sizeKey] || SCREEN_SIZES.standard;
+      const w = isLandscape ? cfg.h : cfg.w;
+      const h = isLandscape ? cfg.w : cfg.h;
+      const totalH = h + 18;
+
+      frame.style.width = w + "px";
+      frame.style.height = totalH + "px";
+      document.getElementById("deviceLabel").textContent = `${cfg.label} • ${w}×${h}`;
+
+      const availW = Math.max(120, stage.clientWidth - 20);
+      const availH = Math.max(120, stage.clientHeight - 20);
+      const scale = Math.min(1, availW / w, availH / totalH);
+      frame.style.transform = `scale(${scale})`;
+    }
+
+    function addConsoleEntry(level, text, loc = "") {
+      consoleEntries.push({ time: nowTime(), level, text, loc });
+      if (level === "error") {
+        previewErrors++;
+        const badge = document.getElementById("errBadge");
+        badge.textContent = String(previewErrors);
+        badge.classList.add("show");
+      }
+      renderConsole();
+    }
+
+    function renderConsole() {
+      const box = document.getElementById("consoleLogs");
+      document.getElementById("consoleCount").textContent = String(consoleEntries.length);
+      if (!consoleEntries.length) {
+        box.innerHTML = `<div class="hint" style="padding:4px;">Aucun log ni erreur.</div>`;
+        return;
+      }
+      box.innerHTML = consoleEntries.map(e => `
+        <div class="log-row ${e.level}">
+          <span class="log-time">${e.time}</span>
+          <span>${escapeHtml(e.text)}</span>
+          ${e.loc ? `<span class="log-loc">${escapeHtml(e.loc)}</span>` : ""}
+        </div>
+      `).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function buildSandboxHtml(app) {
+      let html = app.files["index.html"] || "<!DOCTYPE html><html><body><h2>index.html manquant</h2></body></html>";
+
+      // Shim injecté au début du <head> : localStorage sécurisé + capture console/erreurs avec ligne exacte
+      const shim = `<script data-kelegn-shim="1">
+(function(){
+  function send(level, msg, file, line, col){
+    try { parent.postMessage({ __kelegn: true, level: level, msg: msg, file: file || "", line: line || 0, col: col || 0 }, "*"); } catch(_){}
+  }
+  function makeMemStorage(){
+    var store = {};
+    return {
+      getItem: function(k){ return Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null; },
+      setItem: function(k, v){ store[k] = String(v); },
+      removeItem: function(k){ delete store[k]; },
+      clear: function(){ store = {}; },
+      key: function(i){ return Object.keys(store)[i] || null; },
+      get length(){ return Object.keys(store).length; }
+    };
+  }
+  try {
+    var t = "__kgn_test__";
+    window.localStorage.setItem(t, "1");
+    window.localStorage.removeItem(t);
+  } catch(e) {
+    try { Object.defineProperty(window, "localStorage", { value: makeMemStorage(), configurable: true }); } catch(_){}
+    send("warn", "localStorage sandboxé : mémoire temporaire activée", "studio", 0, 0);
+  }
+  try {
+    window.sessionStorage.setItem("__kgn__", "1");
+    window.sessionStorage.removeItem("__kgn__");
+  } catch(e) {
+    try { Object.defineProperty(window, "sessionStorage", { value: makeMemStorage(), configurable: true }); } catch(_){}
+  }
+  function fmt(args){
+    return Array.prototype.slice.call(args).map(function(a){
+      if (a instanceof Error) return a.name + ": " + a.message;
+      if (typeof a === "object" && a !== null) { try { return JSON.stringify(a); } catch(_) { return String(a); } }
+      return String(a);
+    }).join(" ");
+  }
+  ["log","info","warn","error"].forEach(function(lvl){
+    var orig = console[lvl] ? console[lvl].bind(console) : function(){};
+    console[lvl] = function(){
+      orig.apply(console, arguments);
+      send(lvl, fmt(arguments), "", 0, 0);
+    };
+  });
+  window.__kgnCurrentFile = "index.html";
+  window.addEventListener("error", function(ev){
+    var src = ev.filename ? ev.filename.split("/").pop() : (window.__kgnCurrentFile || "index.html");
+    send("error", ev.message || "Erreur script", src, ev.lineno || 0, ev.colno || 0);
+  });
+  window.addEventListener("unhandledrejection", function(ev){
+    var r = ev.reason;
+    send("error", "Promise rejetée: " + (r && r.message ? r.message : String(r)), window.__kgnCurrentFile || "app.js", 0, 0);
+  });
+})();
+<\/script>`;
+
+      // Injecter CSS référencés + auto-injection styles.css et style.css
+      const injectedCssFiles = new Set();
+      html = html.replace(/<link[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+)["'][^>]*>/gi, (m, href) => {
+        const clean = href.replace(/^\.\//, "");
+        if (typeof app.files[clean] === "string") {
+          injectedCssFiles.add(clean);
+          return `<style data-file="${escapeHtml(clean)}">\n${app.files[clean]}\n</style>`;
+        }
+        return m;
+      });
+
+      let extraStyles = "";
+      ["styles.css", "style.css"].forEach(f => {
+        if (typeof app.files[f] === "string" && !injectedCssFiles.has(f)) {
+          injectedCssFiles.add(f);
+          extraStyles += `\n<style data-file="${f}">\n${app.files[f]}\n</style>`;
+        }
+      });
+
+      // Remplacer les <script src="..."> locaux en inline avec nom de fichier & ligne exacte
+      html = html.replace(/<script[^>]*src=["']([^"']+)["'][^>]*>\s*<\/script>/gi, (m, src) => {
+        const clean = src.replace(/^\.\//, "");
+        if (typeof app.files[clean] === "string") {
+          const code = app.files[clean];
+          // Wrapper try/catch avec extraction ligne précise via stack/lineno
+          const safeCode = `window.__kgnCurrentFile = ${JSON.stringify(clean)};\ntry {\n${code}\n} catch(__e) {\n  var __ln = 0;\n  if (__e && __e.stack) {\n    var __m = String(__e.stack).match(/<anonymous>:(\\d+):(\\d+)/) || String(__e.stack).match(/srcdoc:(\\d+):(\\d+)/);\n    if (__m) __ln = Math.max(1, Number(__m[1]) - 3);\n  }\n  try { parent.postMessage({ __kelegn: true, level: "error", msg: (__e.name||"Error") + ": " + __e.message, file: ${JSON.stringify(clean)}, line: __ln, col: 0 }, "*"); } catch(_){}\n}\n//# sourceURL=${clean}`;
+          return `<script>${safeCode}<\/script>`;
+        }
+        return m;
+      });
+
+      if (/<head[^>]*>/i.test(html)) {
+        html = html.replace(/<head[^>]*>/i, match => match + "\n" + shim + extraStyles);
+      } else {
+        html = shim + extraStyles + "\n" + html;
+      }
+
+      return html;
+    }
+
+    function reloadPreview() {
+      const app = getActiveApp();
+      consoleEntries = [];
+      previewErrors = 0;
+      const badge = document.getElementById("errBadge");
+      badge.textContent = "0";
+      badge.classList.remove("show");
+      renderConsole();
+      layoutDeviceFrame();
+      const iframe = document.getElementById("previewFrame");
+      iframe.srcdoc = buildSandboxHtml(app);
+      addConsoleEntry("info", `Aperçu chargé : ${app.name} (${SIGNATURE})`, app.folder);
+    }
+
+    window.addEventListener("message", ev => {
+      const d = ev.data;
+      if (!d || !d.__kelegn) return;
+      const loc = d.file ? (d.line ? `${d.file}:${d.line}` : d.file) : "";
+      addConsoleEntry(d.level || "log", String(d.msg || ""), loc);
+    });
+
+    document.getElementById("btnReloadPreview").addEventListener("click", reloadPreview);
+    document.getElementById("btnOrientation").addEventListener("click", e => {
+      isLandscape = !isLandscape;
+      e.target.textContent = isLandscape ? "📲 Paysage" : "📱 Portrait";
+      layoutDeviceFrame();
+    });
+    document.getElementById("screenSizeSelect").addEventListener("change", layoutDeviceFrame);
+    document.getElementById("btnClearConsole").addEventListener("click", () => {
+      consoleEntries = [];
+      previewErrors = 0;
+      document.getElementById("errBadge").classList.remove("show");
+      renderConsole();
+    });
+    document.getElementById("btnToggleConsole").addEventListener("click", e => {
+      const panel = document.getElementById("consolePanel");
+      panel.classList.toggle("collapsed");
+      e.currentTarget.textContent = (panel.classList.contains("collapsed") ? "▸ " : "▾ ") + `Console (${consoleEntries.length})`;
+      layoutDeviceFrame();
+    });
+    window.addEventListener("resize", () => {
+      if (document.getElementById("tab-preview").classList.contains("active")) layoutDeviceFrame();
+    });
+
+    /* ===== ONGLET 3 : BUILD & API GITHUB ===== */
+    function setBuildStatus(kind, label) {
+      const el = document.getElementById("buildStatusBadge");
+      el.className = "status-badge " + kind;
+      el.textContent = label;
+    }
+
+    function renderBuildTab() {
+      const app = getActiveApp();
+      const workflow = app.workflow || settings.workflow || "build-capacitor.yml";
+      document.getElementById("buildSummary").innerHTML = `
+        <div class="summary-item"><div class="summary-label">Dépôt</div><div class="summary-val">${escapeHtml(settings.repo)}</div></div>
+        <div class="summary-item"><div class="summary-label">Branche</div><div class="summary-val">${escapeHtml(settings.branch)}</div></div>
+        <div class="summary-item"><div class="summary-label">Dossier cible</div><div class="summary-val">${escapeHtml(app.folder)}/</div></div>
+        <div class="summary-item"><div class="summary-label">Workflow</div><div class="summary-val">${escapeHtml(workflow)}</div></div>
+        <div class="summary-item"><div class="summary-label">ID Android</div><div class="summary-val">${escapeHtml(app.androidId)}</div></div>
+        <div class="summary-item"><div class="summary-label">Signature</div><div class="summary-val">${SIGNATURE}</div></div>
+      `;
+
+      const checks = runAllChecks(app);
+      const list = document.getElementById("checkList");
+      list.innerHTML = checks.map(c => `
+        <div class="check-item ${c.ok ? "ok" : "fail"}">
+          <span>${c.ok ? "✅" : "❌"}</span>
+          <div>
+            <strong>${escapeHtml(c.label)}</strong>
+            <div style="font-size:11px;opacity:0.85;">${escapeHtml(c.detail)}</div>
+          </div>
+        </div>
+      `).join("");
+
+      const hasErrors = checks.some(c => !c.ok);
+      document.getElementById("btnPushAndBuild").disabled = hasErrors;
+      document.getElementById("btnPushOnly").disabled = hasErrors;
+    }
+
+    document.getElementById("btnRecheck").addEventListener("click", () => {
+      renderBuildTab();
+      showToast("Contrôles mis à jour");
+    });
+
+    async function ghFetch(path, options = {}) {
+      if (!settings.token) throw new Error("Token GitHub manquant (onglet Réglages).");
+      const url = `https://api.github.com${path}`;
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          "Accept": "application/vnd.github+json",
+          "Authorization": `Bearer ${settings.token}`,
+          "X-GitHub-Api-Version": "2022-11-28",
+          "Content-Type": "application/json",
+          ...(options.headers || {})
+        }
+      });
+      if (res.status === 204) return null;
+      const text = await res.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch (_) {}
+      if (!res.ok) {
+        throw new Error(`GitHub API ${res.status}: ${(data && data.message) || text || "Erreur"}`);
+      }
+      return data;
+    }
+
+    async function pushAppToGitHub(app) {
+      const repo = settings.repo.trim();
+      const branch = settings.branch.trim() || "main";
+      const folder = app.folder.trim().replace(/^\/+|\/+$/g, "");
+
+      logActivity(`Connexion au dépôt ${repo} (${branch})...`);
+      const refData = await ghFetch(`/repos/${repo}/git/ref/heads/${encodeURIComponent(branch)}`);
+      const latestCommitSha = refData.object.sha;
+
+      const commitData = await ghFetch(`/repos/${repo}/git/commits/${latestCommitSha}`);
+      const baseTreeSha = commitData.tree.sha;
+
+      const treeItems = [];
+      const entries = Object.entries(app.files);
+      for (const [fname, content] of entries) {
+        const blob = await ghFetch(`/repos/${repo}/git/blobs`, {
+          method: "POST",
+          body: JSON.stringify({ content: String(content), encoding: "utf-8" })
+        });
+        treeItems.push({
+          path: `${folder}/${fname}`,
+          mode: "100644",
+          type: "blob",
+          sha: blob.sha
+        });
+      }
+
+      if (app.iconDataUrl && app.iconDataUrl.includes(",")) {
+        const b64 = app.iconDataUrl.split(",")[1];
+        const iconBlob = await ghFetch(`/repos/${repo}/git/blobs`, {
+          method: "POST",
+          body: JSON.stringify({ content: b64, encoding: "base64" })
+        });
+        treeItems.push({
+          path: `${folder}/icon.png`,
+          mode: "100644",
+          type: "blob",
+          sha: iconBlob.sha
+        });
+        logActivity("Icône personnalisée icon.png ajoutée.");
+      }
+
+      const newTree = await ghFetch(`/repos/${repo}/git/trees`, {
+        method: "POST",
+        body: JSON.stringify({ base_tree: baseTreeSha, tree: treeItems })
+      });
+
+      const commitMsg = `feat(${app.name}): mise à jour depuis Kele-GN Studio ${SIGNATURE}`;
+      const newCommit = await ghFetch(`/repos/${repo}/git/commits`, {
+        method: "POST",
+        body: JSON.stringify({
+          message: commitMsg,
+          tree: newTree.sha,
+          parents: [latestCommitSha]
+        })
+      });
+
+      await ghFetch(`/repos/${repo}/git/refs/heads/${encodeURIComponent(branch)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ sha: newCommit.sha })
+      });
+
+      logActivity(`Commit envoyé (${newCommit.sha.slice(0, 7)}) — ${commitMsg}`, "success");
+      return newCommit.sha;
+    }
+
+    async function triggerWorkflow(app) {
+      const repo = settings.repo.trim();
+      const branch = settings.branch.trim() || "main";
+      const workflow = app.workflow || settings.workflow || "build-capacitor.yml";
+      logActivity(`Déclenchement du workflow ${workflow}...`);
+      await ghFetch(`/repos/${repo}/actions/workflows/${encodeURIComponent(workflow)}/dispatches`, {
+        method: "POST",
+        body: JSON.stringify({
+          ref: branch,
+          inputs: {
+            app_folder: app.folder,
+            app_name: app.name,
+            app_id: app.androidId
+          }
+        })
+      });
+      logActivity(`Workflow ${workflow} lancé !`, "success");
+    }
+
+    async function refreshBuildStatus() {
+      const app = getActiveApp();
+      const repo = settings.repo.trim();
+      const workflow = app.workflow || settings.workflow || "build-capacitor.yml";
+      const link = document.getElementById("buildRunLink");
+      const box = document.getElementById("buildResultBox");
+
+      try {
+        const data = await ghFetch(`/repos/${repo}/actions/workflows/${encodeURIComponent(workflow)}/runs?per_page=1`);
+        const run = data && data.workflow_runs && data.workflow_runs[0];
+        if (!run) {
+          setBuildStatus("st-idle", "Aucun run");
+          box.textContent = "Aucune exécution trouvée pour ce workflow.";
+          link.style.display = "none";
+          return;
+        }
+        lastRunUrl = run.html_url;
+        link.href = run.html_url;
+        link.style.display = "inline-flex";
+
+        if (run.status === "completed") {
+          if (run.conclusion === "success") {
+            setBuildStatus("st-success", "Réussi");
+            box.textContent = `Build #${run.run_number} terminé avec succès ! Téléchargez l'APK dans les artefacts GitHub.`;
+          } else {
+            setBuildStatus("st-failure", "Échec");
+            box.textContent = `Build #${run.run_number} terminé avec statut : ${run.conclusion}.`;
+          }
+        } else if (run.status === "in_progress") {
+          setBuildStatus("st-progress", "En cours");
+          box.textContent = `Build #${run.run_number} en cours de compilation...`;
+        } else {
+          setBuildStatus("st-pending", "En attente");
+          box.textContent = `Build #${run.run_number} en file d'attente (${run.status}).`;
+        }
+        logActivity(`Statut build #${run.run_number} : ${run.status}${run.conclusion ? " / " + run.conclusion : ""}`);
+      } catch (err) {
+        logActivity("Erreur actualisation : " + err.message, "error");
+        showToast(err.message);
+      }
+    }
+
+    document.getElementById("btnPushOnly").addEventListener("click", async () => {
+      const app = getActiveApp();
+      const checks = runAllChecks(app);
+      if (checks.some(c => !c.ok)) {
+        renderBuildTab();
+        showToast("Corrigez les erreurs avant d'envoyer");
+        return;
+      }
+      try {
+        setBuildStatus("st-progress", "Envoi...");
+        await pushAppToGitHub(app);
+        setBuildStatus("st-idle", "Envoyé");
+        document.getElementById("buildResultBox").textContent = "Fichiers envoyés sur GitHub sans compilation.";
+        showToast("Fichiers envoyés !");
+      } catch (err) {
+        setBuildStatus("st-failure", "Échec envoi");
+        logActivity(err.message, "error");
+        showToast(err.message);
+      }
+    });
+
+    document.getElementById("btnPushAndBuild").addEventListener("click", async () => {
+      const app = getActiveApp();
+      const checks = runAllChecks(app);
+      if (checks.some(c => !c.ok)) {
+        renderBuildTab();
+        showToast("Corrigez les erreurs avant de compiler");
+        return;
+      }
+      try {
+        setBuildStatus("st-progress", "Envoi...");
+        await pushAppToGitHub(app);
+        await triggerWorkflow(app);
+        setBuildStatus("st-pending", "En attente");
+        document.getElementById("buildResultBox").textContent = "Compilation déclenchée sur GitHub Actions. Patientez quelques secondes puis actualisez.";
+        showToast("Compilation APK lancée !");
+        setTimeout(refreshBuildStatus, 4000);
+      } catch (err) {
+        setBuildStatus("st-failure", "Échec");
+        logActivity(err.message, "error");
+        showToast(err.message);
+      }
+    });
+
+    document.getElementById("btnRefreshBuild").addEventListener("click", refreshBuildStatus);
+    document.getElementById("btnClearActivity").addEventListener("click", () => {
+      activityEntries = [];
+      renderActivityLog();
+    });
+
+    /* ===== ONGLET 4 : RÉGLAGES ===== */
+    function renderSettingsTab() {
+      document.getElementById("cfgRepo").value = settings.repo;
+      document.getElementById("cfgBranch").value = settings.branch;
+      document.getElementById("cfgWorkflow").value = settings.workflow;
+      document.getElementById("cfgSignature").value = SIGNATURE;
+      document.getElementById("cfgToken").value = settings.token;
+    }
+
+    document.getElementById("btnToggleToken").addEventListener("click", () => {
+      const inp = document.getElementById("cfgToken");
+      inp.type = inp.type === "password" ? "text" : "password";
+    });
+
+    document.getElementById("btnSaveSettings").addEventListener("click", () => {
+      settings.repo = document.getElementById("cfgRepo").value.trim() || DEFAULT_SETTINGS.repo;
+      settings.branch = document.getElementById("cfgBranch").value.trim() || DEFAULT_SETTINGS.branch;
+      settings.workflow = document.getElementById("cfgWorkflow").value.trim() || DEFAULT_SETTINGS.workflow;
+      settings.token = document.getElementById("cfgToken").value.trim();
+      saveSettingsToStorage();
+      renderBuildTab();
+      showToast("Réglages sauvegardés en local");
+      logActivity("Réglages mis à jour.");
+    });
+
+    document.getElementById("btnTestToken").addEventListener("click", async () => {
+      const resBox = document.getElementById("tokenTestResult");
+      settings.token = document.getElementById("cfgToken").value.trim();
+      settings.repo = document.getElementById("cfgRepo").value.trim() || DEFAULT_SETTINGS.repo;
+      saveSettingsToStorage();
+      resBox.textContent = "Test en cours...";
+      try {
+        const user = await ghFetch("/user");
+        const repoInfo = await ghFetch(`/repos/${settings.repo}`);
+        resBox.style.color = "#6ee7b7";
+        resBox.textContent = `✓ Connecté en tant que @${user.login} — accès au dépôt ${repoInfo.full_name} confirmé.`;
+      } catch (err) {
+        resBox.style.color = "#fca5a5";
+        resBox.textContent = `✗ ${err.message}`;
+      }
+    });
+
+    document.getElementById("btnResetSettings").addEventListener("click", () => {
+      if (!confirm("Réinitialiser tous les réglages locaux (token inclus) ?")) return;
+      settings = { ...DEFAULT_SETTINGS };
+      saveSettingsToStorage();
+      renderSettingsTab();
+      renderBuildTab();
+      document.getElementById("tokenTestResult").textContent = "";
+      showToast("Réglages réinitialisés");
+    });
+
+    /* ===== NAVIGATION ONGLETS ===== */
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+        document.getElementById("tab-" + target).classList.add("active");
+
+        if (target === "preview") {
+          reloadPreview();
+        } else if (target === "build") {
+          renderBuildTab();
+        } else if (target === "settings") {
+          renderSettingsTab();
+        }
+      });
+    });
+
+    /* ===== INITIALISATION ===== */
+    renderEditor();
+    renderConsole();
+    renderActivityLog();
+    renderSettingsTab();
+    renderBuildTab();
+    logActivity(`Kele-GN Studio prêt — ${SIGNATURE}`, "success");
+  </script>
+</body>
+</html>

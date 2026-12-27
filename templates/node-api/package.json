@@ -1,0 +1,10 @@
+{
+  "name": "{{APP_SLUG}}",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "{{APP_NAME}} — {{SIGNATURE}}",
+  "scripts": {
+    "start": "node index.js"
+  }
+}

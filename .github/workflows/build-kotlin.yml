@@ -1,0 +1,71 @@
+# Kele-GN # — Workflow de compilation APK Android natif (Kotlin / Java)
+# Dépôt unique : kele224/kele-gn-studio
+name: Build APK (Kotlin / Java) — # Kele-GN #
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_folder:
+        description: "Dossier de l'application Android native (ex: apps/mon-app-kotlin)"
+        required: true
+        type: string
+      app_name:
+        description: "Nom affiché de l'application"
+        required: true
+        default: "Kele-GN Native App"
+        type: string
+      app_id:
+        description: "ID Android unique (ex: com.kelegn.nativeapp)"
+        required: true
+        default: "com.kelegn.nativeapp"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build-native:
+    name: Compiler APK Kotlin/Java (# Kele-GN #)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Cloner le dépôt
+        uses: actions/checkout@v4
+
+      - name: Vérifier le projet natif
+        id: check
+        run: |
+          APP_FOLDER="${{ inputs.app_folder }}"
+          if [ ! -d "$APP_FOLDER" ]; then
+            echo "::error::Le dossier $APP_FOLDER n'existe pas."
+            exit 1
+          fi
+          SLUG=$(basename "$APP_FOLDER" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9-]/-/g')
+          echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
+
+      - name: Configurer Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Configurer Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Compiler l'APK Debug avec Gradle
+        working-directory: ${{ inputs.app_folder }}
+        run: |
+          if [ -f "./gradlew" ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleDebug --no-daemon
+          else
+            gradle assembleDebug --no-daemon
+          fi
+
+      - name: Publier l'APK en artefact GitHub
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.check.outputs.slug }}-native-apk
+          path: ${{ inputs.app_folder }}/app/build/outputs/apk/debug/*.apk
+          retention-days: 30

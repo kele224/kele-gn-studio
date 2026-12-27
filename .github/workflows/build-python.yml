@@ -1,0 +1,68 @@
+# Kele-GN # — Workflow de compilation APK Python (Kivy / Buildozer)
+# Dépôt unique : kele224/kele-gn-studio
+name: Build APK (Python / Kivy) — # Kele-GN #
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_folder:
+        description: "Dossier de l'application Python/Kivy (ex: apps/mon-app-py)"
+        required: true
+        type: string
+      app_name:
+        description: "Nom affiché de l'application"
+        required: true
+        default: "Kele-GN Python App"
+        type: string
+      app_id:
+        description: "ID Android unique (ex: com.kelegn.pythonapp)"
+        required: true
+        default: "com.kelegn.pythonapp"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build-python-apk:
+    name: Compiler APK Python/Kivy (# Kele-GN #)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Cloner le dépôt
+        uses: actions/checkout@v4
+
+      - name: Vérifier le projet Python
+        id: check
+        run: |
+          APP_FOLDER="${{ inputs.app_folder }}"
+          if [ ! -f "$APP_FOLDER/main.py" ]; then
+            echo "::error::Fichier main.py manquant dans $APP_FOLDER."
+            exit 1
+          fi
+          SLUG=$(basename "$APP_FOLDER" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9-]/-/g')
+          echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
+
+      - name: Configurer Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Installer les dépendances Buildozer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
+          pip install --upgrade pip cython buildozer
+
+      - name: Compiler l'APK Debug avec Buildozer
+        working-directory: ${{ inputs.app_folder }}
+        run: |
+          yes | buildozer android debug || buildozer -v android debug
+
+      - name: Publier l'APK en artefact GitHub
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.check.outputs.slug }}-python-apk
+          path: ${{ inputs.app_folder }}/bin/*.apk
+          retention-days: 30
