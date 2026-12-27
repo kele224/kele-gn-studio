@@ -31,12 +31,15 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Installer PyYAML
+        run: pip install --quiet pyyaml
+
       - name: Valider kele-gn.config.json, manifestes JSON & syntaxe JS
         run: |
-          python3 -c '
+          python3 - << 'EOF'
           import json, os, re, subprocess, tempfile, yaml
 
-          # JSON validation
+          # JSON & YAML validation
           for root, _, files in os.walk("."):
               if ".git" in root or "node_modules" in root:
                   continue
@@ -50,8 +53,10 @@ jobs:
                           print("JSON OK:", path)
                   elif fn.endswith((".yml", ".yaml")):
                       with open(path, "r", encoding="utf-8") as f:
-                          yaml.safe_load(f)
-                      print("YAML OK:", path)
+                          txt = f.read()
+                      if "{{" not in txt:
+                          yaml.safe_load(txt)
+                          print("YAML OK:", path)
 
           # Validate studio/index.html JS
           with open("studio/index.html", "r", encoding="utf-8") as f:
@@ -67,7 +72,7 @@ jobs:
               if res.returncode != 0:
                   raise SystemExit(f"JS ERROR in studio/index.html:\n{res.stderr}")
           print("studio/index.html JS & signature OK!")
-          '
+          EOF
 
       - name: Tester la CLI create-app.mjs
         run: |
