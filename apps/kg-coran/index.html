@@ -1,47 +1,264 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0f766e" />
   <title>KG Coran — # Kele-GN #</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <header class="app-header">
-    <div class="brand">
-      <span class="app-icon">📖</span>
-      <div>
-        <h1>KG Coran</h1>
-        <p class="subtitle">Lecture rapide & favoris</p>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">KG</span>
+        <div>
+          <h1>KG Coran</h1>
+          <p class="brand-sub" id="statusLine"># Kele-GN # • Prêt</p>
+        </div>
       </div>
-    </div>
-    <span class="badge"># Kele-GN #</span>
-  </header>
-
-  <main class="container">
-    <section class="search-box">
-      <input id="searchInput" type="search" placeholder="Rechercher une sourate..." />
-    </section>
-
-    <section id="surahList" class="surah-list"></section>
-
-    <section id="readerModal" class="reader-card hidden">
-      <div class="reader-head">
-        <button id="closeReader" class="btn-ghost" type="button">← Retour</button>
-        <button id="favBtn" class="btn-ghost" type="button">☆ Favori</button>
+      <div class="top-actions">
+        <button id="btnFontMinus" class="icon-btn" title="Réduire texte arabe" aria-label="Réduire police">A−</button>
+        <button id="btnFontPlus" class="icon-btn" title="Agrandir texte arabe" aria-label="Agrandir police">A+</button>
+        <button id="btnToggleMask" class="icon-btn" title="Masquer/Afficher le texte (révision)" aria-label="Masquer texte">👁</button>
       </div>
-      <h2 id="readerTitle">Sourate</h2>
-      <p id="readerArabic" class="arabic" dir="rtl"></p>
-      <p id="readerNote" class="note"></p>
-    </section>
-  </main>
+    </header>
 
-  <footer class="app-footer">
-    <span>Propulsé par Kele-GN Studio — <strong># Kele-GN #</strong></span>
-  </footer>
+    <main class="content">
+      <section id="tab-hifz" class="tab-panel active">
+        <div class="card">
+          <div class="grid-2">
+            <label class="field">
+              <span>Sourate (API)</span>
+              <select id="surahSelect"></select>
+            </label>
+            <label class="field">
+              <span>Récitateur (EveryAyah)</span>
+              <select id="reciterSelect">
+                <option value="Husary_64kbps">Al-Husary (64 kbps — éco)</option>
+                <option value="Husary_128kbps">Al-Husary (128 kbps)</option>
+                <option value="Husary_Muallim_128kbps">Al-Husary Muallim (128 kbps)</option>
+                <option value="Hudhaify_32kbps">Al-Hudhaify (32 kbps — ultra éco)</option>
+                <option value="Hudhaify_64kbps">Al-Hudhaify (64 kbps — éco)</option>
+                <option value="Hudhaify_128kbps">Al-Hudhaify (128 kbps)</option>
+              </select>
+            </label>
+          </div>
 
-  <script src="app.js"></script>
+          <div class="grid-4 mt-8">
+            <label class="field">
+              <span>Début</span>
+              <input id="startAyah" type="number" min="1" value="1" />
+            </label>
+            <label class="field">
+              <span>Fin</span>
+              <input id="endAyah" type="number" min="1" value="7" />
+            </label>
+            <label class="field">
+              <span>N_v (verset)</span>
+              <input id="verseRepeats" type="number" min="1" max="30" value="3" />
+            </label>
+            <label class="field">
+              <span>N_bloc</span>
+              <input id="blockRepeats" type="number" min="1" max="30" value="2" />
+            </label>
+          </div>
+
+          <div class="segmented mt-8" role="group" aria-label="Mode de répétition">
+            <button type="button" class="seg-btn active" data-mode="hifz">Hifz (cumul)</button>
+            <button type="button" class="seg-btn" data-mode="murajaah">Murājaʿah</button>
+            <button type="button" class="seg-btn" data-mode="sens">Sens FR</button>
+          </div>
+
+          <div class="grid-3 mt-8">
+            <label class="field">
+              <span>Taille bloc</span>
+              <input id="chunkSize" type="number" min="1" max="50" value="5" />
+            </label>
+            <label class="field">
+              <span>Pause (s)</span>
+              <input id="pauseSec" type="number" min="0" max="30" value="5" />
+            </label>
+            <label class="field">
+              <span>Vitesse</span>
+              <select id="speedSelect">
+                <option value="0.75">0.75×</option>
+                <option value="1" selected>1.0×</option>
+                <option value="1.25">1.25×</option>
+                <option value="1.5">1.5×</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="btn-row mt-10">
+            <button id="btnLoadSurah" class="btn secondary">Charger</button>
+            <button id="btnBuildPlay" class="btn primary">▶ Lire la session</button>
+            <button id="btnStop" class="btn danger">■ Stop</button>
+          </div>
+        </div>
+
+        <div class="card player-card">
+          <div class="player-meta">
+            <strong id="nowPlayingLabel">Aucune session lancée</strong>
+            <span id="queueProgress">0 / 0</span>
+          </div>
+          <div class="progress-bar"><div id="progressFill"></div></div>
+          <div class="btn-row mt-8">
+            <button id="btnPrevStep" class="btn small secondary">⏮ Préc.</button>
+            <button id="btnPlayPause" class="btn small primary">⏯ Pause/Reprendre</button>
+            <button id="btnNextStep" class="btn small secondary">Suiv. ⏭</button>
+            <button id="btnToggleFr" class="btn small secondary">FR: ON</button>
+          </div>
+          <p class="hint mt-6" id="frAudioNote">Piste audio FR chargée dynamiquement depuis Al-Quran Cloud si disponible.</p>
+        </div>
+
+        <div id="ayahList" class="ayah-list"></div>
+      </section>
+
+      <section id="tab-study" class="tab-panel">
+        <div class="card">
+          <div class="row-between">
+            <h2>Hadith du jour (HadeethEnc)</h2>
+            <button id="btnRefreshHadith" class="btn small secondary">Actualiser</button>
+          </div>
+          <div id="hadithBox" class="mt-8">
+            <p class="hint">Appuyez sur « Actualiser » pour charger un hadith vérifié en français depuis l’API.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <h2>Jeu : Maître des mots</h2>
+            <button id="btnNewPuzzle" class="btn small primary">Nouveau verset</button>
+          </div>
+          <p class="hint mt-6">Reconstruisez l’ordre exact des mots arabes du verset actif chargé depuis l’API (aucun texte codé en dur).</p>
+          <div id="puzzleTranslation" class="puzzle-meaning mt-8"></div>
+          <div id="puzzleAnswer" class="chip-zone mt-8" dir="rtl"></div>
+          <div id="puzzlePool" class="chip-zone mt-8" dir="rtl"></div>
+          <div class="btn-row mt-8">
+            <button id="btnCheckPuzzle" class="btn small primary">Vérifier</button>
+            <button id="btnResetPuzzle" class="btn small secondary">Réinitialiser</button>
+          </div>
+          <p id="puzzleFeedback" class="hint mt-6"></p>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <h2>Cartes de rappel (Flashcards)</h2>
+            <span id="flashCount" class="badge">0</span>
+          </div>
+          <p class="hint mt-6">Depuis l’onglet Hifz, appuyez sur « + Carte » sur un verset pour l’ajouter ici.</p>
+          <div id="flashcardArea" class="mt-8"></div>
+        </div>
+      </section>
+
+      <section id="tab-notes" class="tab-panel">
+        <div class="card">
+          <div class="row-between">
+            <h2>Bloc-notes multi-pages</h2>
+            <div class="btn-row compact">
+              <button id="btnAddPage" class="btn small primary">+ Page</button>
+              <button id="btnDelPage" class="btn small danger">Suppr.</button>
+            </div>
+          </div>
+
+          <div id="notePagesBar" class="pages-bar mt-8"></div>
+
+          <div class="grid-2 mt-8">
+            <label class="field">
+              <span>Titre de la page</span>
+              <input id="noteTitle" type="text" placeholder="Ex. Révision Sourate 1" />
+            </label>
+            <label class="field">
+              <span>Réf. Sourate:Verset</span>
+              <input id="noteRef" type="text" placeholder="Ex. 2:255" />
+            </label>
+          </div>
+
+          <label class="field mt-8">
+            <span>Contenu</span>
+            <textarea id="noteContent" rows="8" placeholder="Écrivez vos remarques de mémorisation, tajwīd ou sens..."></textarea>
+          </label>
+
+          <div class="btn-row mt-8">
+            <button id="btnExportNotes" class="btn small secondary">Exporter JSON</button>
+            <span id="noteSavedInfo" class="hint"></span>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-prayer" class="tab-panel">
+        <div class="card">
+          <div class="row-between">
+            <h2>Horaires & Hégirien (AlAdhan)</h2>
+            <button id="btnSyncPrayer" class="btn small primary">Synchroniser</button>
+          </div>
+          <div class="grid-3 mt-8">
+            <label class="field">
+              <span>Latitude</span>
+              <input id="latInput" type="number" step="0.0001" value="9.5370" />
+            </label>
+            <label class="field">
+              <span>Longitude</span>
+              <input id="lngInput" type="number" step="0.0001" value="-13.6785" />
+            </label>
+            <label class="field">
+              <span>Méthode</span>
+              <select id="methodSelect">
+                <option value="3" selected>MWL (3)</option>
+                <option value="2">ISNA (2)</option>
+                <option value="5">Égypte (5)</option>
+                <option value="4">Oum Al-Qoura (4)</option>
+              </select>
+            </label>
+          </div>
+          <div class="btn-row mt-8">
+            <button id="btnUseGps" class="btn small secondary">📍 Utiliser mon GPS</button>
+            <span id="hijriDate" class="badge">—</span>
+          </div>
+          <div id="prayerTimesGrid" class="prayer-grid mt-10"></div>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <h2>Boussole Qibla</h2>
+            <button id="btnStartCompass" class="btn small secondary">Activer boussole</button>
+          </div>
+          <div class="qibla-wrap mt-8">
+            <div class="compass">
+              <div class="compass-n">N</div>
+              <div id="qiblaNeedle" class="needle"></div>
+              <div class="compass-center"></div>
+            </div>
+            <div class="qibla-info">
+              <strong id="qiblaAngle">—°</strong>
+              <p class="hint" id="qiblaHint">Cap vers la Kaaba calculé selon vos coordonnées.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Sources authentiques & licences</h2>
+          <ul class="sources-list mt-6">
+            <li><strong>Texte & traductions Coran :</strong> Al-Quran Cloud API (<code>quran-uthmani</code>, <code>fr.hamidullah</code>).</li>
+            <li><strong>Audio arabe :</strong> EveryAyah (Al-Husary, Al-Hudhaify).</li>
+            <li><strong>Hadiths FR :</strong> HadeethEnc.com API v1 (source et attribution affichées sans altération).</li>
+            <li><strong>Prières, Hégirien & Qibla :</strong> AlAdhan API v1 (calendrier mensuel mis en cache localement).</li>
+          </ul>
+          <p class="hint mt-6" id="storageModeInfo"></p>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navigation principale">
+      <button class="nav-btn active" data-tab="tab-hifz"><span>🎧</span><small>Hifz</small></button>
+      <button class="nav-btn" data-tab="tab-study"><span>📖</span><small>Étude</small></button>
+      <button class="nav-btn" data-tab="tab-notes"><span>📝</span><small>Notes</small></button>
+      <button class="nav-btn" data-tab="tab-prayer"><span>🕌</span><small>Prières</small></button>
+    </nav>
+  </div>
+
+  <script src="./app.js"></script>
 </body>
 </html>

@@ -1,17 +1,20 @@
 {
-  "name": "KG Coran",
+  "name": "KG Coran # Kele-GN #",
   "short_name": "KG Coran",
-  "description": "Application de lecture rapide du Coran — # Kele-GN #",
+  "description": "Mémorisation (Hifz, Murājaʿah, simulation du sens), étude, bloc-notes, prières et Qibla hors ligne.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0b1314",
-  "theme_color": "#0f766e",
   "orientation": "portrait",
+  "background_color": "#0b1416",
+  "theme_color": "#0f766e",
+  "lang": "fr",
   "icons": [
     {
-      "src": "icon.png",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230b1416'/%3E%3Ccircle cx='96' cy='96' r='62' fill='%230f766e' opacity='0.22'/%3E%3Cpath d='M116 58a42 42 0 1 0 18 76 34 34 0 1 1-18-76z' fill='%2314b8a6'/%3E%3Ccircle cx='120' cy='76' r='6' fill='%23f59e0b'/%3E%3Ctext x='96' y='168' text-anchor='middle' font-family='sans-serif' font-size='22' font-weight='700' fill='%23e2f1ef'%3EKG%3C/text%3E%3C/svg%3E",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ]
 }
