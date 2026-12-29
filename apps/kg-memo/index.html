@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#041317">
+  <meta name="description" content="Kg-Mémo — Méthode 20 min/page, 30 Juz, révision sans répétition, dictée audio API, QCM Mutashabihat, Puzzle du Mushaf, Mémoire Éclair et journal. # Kele-GN #">
+  <meta name="author" content="# Kele-GN #">
+  <title>Kg-Mémo — # Kele-GN #</title>
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+</head>
+<body data-app="kg-memo">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menuOpenBtn" class="icon-btn" type="button" aria-label="Ouvrir le menu">☰</button>
+      <div class="brand-wrap">
+        <h1 class="brand-title">Kg-Mémo</h1>
+        <p id="headerSubtitle" class="brand-sub">Accueil</p>
+      </div>
+    </div>
+    <span class="sig-pill"># Kele-GN #</span>
+  </header>
+
+  <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
+  <aside id="drawer" class="drawer" aria-label="Navigation Kg-Mémo">
+    <div class="drawer-header">
+      <div class="drawer-brand">
+        <img src="icon.png" alt="Kg-Mémo">
+        <div>
+          <div class="brand-title" style="font-size:21px;">Kg-Mémo</div>
+          <div style="font-size:11px;color:var(--text-muted);">com.kelegn.kgmemo</div>
+        </div>
+      </div>
+      <button id="menuCloseBtn" class="icon-btn" type="button" aria-label="Fermer le menu">✕</button>
+    </div>
+    <nav class="drawer-nav" id="drawerNav">
+      <div class="nav-group-label">Mémorisation (Hifz)</div>
+      <button class="nav-item active" data-view="home" type="button"><span class="nav-ico">🏠</span>Accueil</button>
+      <button class="nav-item" data-view="memo20" type="button"><span class="nav-ico">⏱️</span>Méthode 20 min / page &amp; 30 Juz</button>
+      <button class="nav-item" data-view="quiz" type="button"><span class="nav-ico">🎲</span>Révision &amp; Quiz aléatoire</button>
+
+      <div class="nav-group-label">Jeux API &amp; Entraînement</div>
+      <button class="nav-item" data-view="dictation" type="button"><span class="nav-ico">🎧</span>Dictée Audio Synchronisée</button>
+      <button class="nav-item" data-view="mutashabihat" type="button"><span class="nav-ico">👁️</span>Radar Mutashabihat (QCM)</button>
+      <button class="nav-item" data-view="mental" type="button"><span class="nav-ico">🧠</span>Puzzle, Flash Hifz &amp; Vrai/Faux</button>
+
+      <div class="nav-group-label">Organisation</div>
+      <button class="nav-item" data-view="journal" type="button"><span class="nav-ico">📓</span>Journal / Bloc-notes</button>
+      <button class="nav-item" data-view="security" type="button"><span class="nav-ico">🔒</span>Verrouillage &amp; Sécurité</button>
+      <button class="nav-item" data-view="settings" type="button"><span class="nav-ico">⚙️</span>Paramètres &amp; Hors-ligne</button>
+    </nav>
+    <div class="drawer-footer"><span>Signature interne</span><strong style="color:var(--gold-light);"># Kele-GN #</strong></div>
+  </aside>
+
+  <main class="app-main">
+    <!-- ACCUEIL ÉPURÉ -->
+    <section id="view-home" class="view">
+      <div class="card card-gold hero-home">
+        <img src="icon.png" alt="Kg-Mémo" class="hero-icon">
+        <div class="hero-ornament">وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ</div>
+        <h2 class="hero-appname">Kg-Mémo</h2>
+        <p class="hero-tagline">Mémoriser une page en 20 minutes, réviser sans répétition et verrouiller ses acquis par des défis auditifs, visuels et mentaux.</p>
+        <div class="grid-3" style="max-width:440px;margin:0 auto 14px;">
+          <div class="stat-box"><div class="stat-val" id="homePages">0</div><div class="stat-lbl">Pages (20 min)</div></div>
+          <div class="stat-box"><div class="stat-val" id="homeJuz">0 / 30</div><div class="stat-lbl">Juz mémorisés</div></div>
+          <div class="stat-box"><div class="stat-val" id="homeScore">0</div><div class="stat-lbl">Points Hifz</div></div>
+        </div>
+        <div class="home-actions">
+          <button id="homeStartMemoBtn" class="btn btn-gold" type="button">⏱️ Lancer 20 min</button>
+          <button id="homeOpenMenuBtn" class="btn" type="button">☰ Tous les modules</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Thème &amp; taille arabe</span></div>
+        <div class="row-wrap" style="justify-content:space-between;">
+          <div class="row-wrap"><button class="btn btn-sm" data-font-minus type="button">A−</button><button class="btn btn-sm" data-font-plus type="button">A+</button></div>
+          <div class="row-wrap">
+            <button class="pill active" data-theme-opt="emerald" type="button">Sarcelle</button>
+            <button class="pill" data-theme-opt="night" type="button">Nuit</button>
+            <button class="pill" data-theme-opt="sepia" type="button">Sépia</button>
+          </div>
+        </div>
+      </div>
+      <div class="app-footer"><strong>Kg-Mémo</strong> • Famille Kg • Signature <strong># Kele-GN #</strong></div>
+    </section>
+
+    <!-- MÉTHODE 20 MIN / PAGE & 30 JUZ -->
+    <section id="view-memo20" class="view hidden">
+      <div class="section-head">
+        <div><h2 class="section-title">Méthode 20 min / page</h2><p class="section-desc">4 étapes guidées pour ancrer solidement chaque page</p></div>
+        <span class="badge badge-ok" id="memoCountBadge">0 page</span>
+      </div>
+      <div class="card card-gold">
+        <div class="field"><label for="memoTargetInput">Sourate / Page</label><input id="memoTargetInput" class="input" type="text" placeholder="Ex: Al-Mulk (page 562)"></div>
+        <div id="memoStepTitle" style="text-align:center;font-weight:700;color:var(--gold-light);font-size:15px;">Étape 1 : Écoute &amp; compréhension (5 min)</div>
+        <div id="memoTimerDisplay" class="timer-display">20:00</div>
+        <div class="progress-track"><div id="memoProgressFill" class="progress-fill" style="width:0%"></div></div>
+        <div class="row-wrap" style="justify-content:center;margin-top:12px;">
+          <button id="memoStartBtn" class="btn btn-primary" type="button">▶ Démarrer</button>
+          <button id="memoPauseBtn" class="btn" type="button">⏸ Pause</button>
+          <button id="memoResetBtn" class="btn btn-danger btn-sm" type="button">↺ Minuteur</button>
+        </div>
+        <div id="memoStepsList" style="display:grid;gap:6px;margin-top:12px;"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Suivi des 30 Juz</span><span class="badge badge-ok" id="juzBadge">0 lus • 0 mém.</span></div>
+        <div class="row-wrap" style="justify-content:space-between;margin-bottom:8px;">
+          <div class="row-wrap">
+            <button class="pill active" data-jfilter="all" type="button">Tous</button>
+            <button class="pill" data-jfilter="todo" type="button">En cours</button>
+            <button class="pill" data-jfilter="memo" type="button">Mémorisés</button>
+          </div>
+          <button id="juzResetBtn" class="btn btn-sm" type="button">↺ Juz</button>
+        </div>
+        <div id="juzList" style="display:grid;gap:6px;"></div>
+      </div>
+    </section>
+
+    <!-- RÉVISION & QUIZ ALÉATOIRE SANS RÉPÉTITION -->
+    <section id="view-quiz" class="view hidden">
+      <div class="section-head"><div><h2 class="section-title">Révision &amp; Quiz aléatoire</h2><p class="section-desc">Intervalle précis sans jamais répéter</p></div></div>
+      <div class="card">
+        <div class="grid-2">
+          <div class="field"><label for="revStartSurah">Sourate début</label><select id="revStartSurah" class="select"></select></div>
+          <div class="field"><label for="revStartAyah">Verset début</label><input id="revStartAyah" class="input" type="number" min="1" value="1"></div>
+          <div class="field"><label for="revEndSurah">Sourate fin</label><select id="revEndSurah" class="select"></select></div>
+          <div class="field"><label for="revEndAyah">Verset fin</label><input id="revEndAyah" class="input" type="number" min="1" value="7"></div>
+        </div>
+        <div class="row-wrap">
+          <button id="revBuildBtn" class="btn btn-gold" type="button">Générer / Réinitialiser</button>
+          <span class="badge" id="revRemainBadge">0 restante</span>
+        </div>
+      </div>
+      <div class="card card-gold">
+        <div id="revQuestionBox" style="font-size:15px;padding:6px 0 12px;">Sélectionnez un intervalle puis cliquez sur <strong>Tirer une question</strong>.</div>
+        <div class="row-wrap">
+          <button id="revDrawBtn" class="btn btn-primary" type="button">🎲 Tirer une question</button>
+          <button id="revPeekBtn" class="btn btn-sm hidden" type="button">👁️ Voir le verset</button>
+        </div>
+        <div id="revPeekBox" class="register-quran hidden" style="margin-top:10px;"></div>
+        <div id="revHistory" style="margin-top:10px;font-size:12px;color:var(--text-muted);"></div>
+      </div>
+    </section>
+
+    <!-- DICTÉE AUDIO SYNCHRONISÉE (API STATE MACHINE) -->
+    <section id="view-dictation" class="view hidden">
+      <div class="section-head">
+        <div><h2 class="section-title">Dictée Audio Synchronisée</h2><p class="section-desc">Machine à états API • normalisation • Levenshtein • SRS</p></div>
+        <span class="badge tag-audio" id="dictStateBadge">IDLE</span>
+      </div>
+      <div class="card">
+        <div class="grid-2">
+          <div class="field"><label for="dictScopeSelect">Sourate (API / Cache)</label><select id="dictScopeSelect" class="select"></select></div>
+          <div class="field"><label for="dictModeSelect">Mode</label>
+            <select id="dictModeSelect" class="select">
+              <option value="suite_ayah">Suite de verset (QCM ×1.3)</option>
+              <option value="qcm">QCM verset entendu (×1.0)</option>
+              <option value="saisie_arabe">Saisie arabe sans voyelles (×1.6)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-wrap" style="justify-content:space-between;">
+          <button id="dictStartBtn" class="btn btn-gold btn-sm" type="button">▶ Démarrer la session</button>
+          <div class="row-wrap"><span class="badge badge-ok" id="dictScoreBadge">0 pts</span><span class="badge" id="dictStreakBadge">×1.0</span></div>
+        </div>
+      </div>
+      <div id="dictStageCard" class="card card-gold">
+        <div id="dictPrompt" class="register-modern">Cliquez sur <strong>Démarrer la session</strong> pour lancer une dictée audio pilotée par API (avec repli hors-ligne automatique).</div>
+        <div id="dictAudioBar" class="row-wrap hidden" style="justify-content:center;margin:12px 0;">
+          <button id="dictPlayBtn" class="btn btn-primary btn-sm" type="button">▶ Écouter (1×)</button>
+          <button id="dictSlowBtn" class="btn btn-sm" type="button">0.75× Lent</button>
+          <button id="dictHintBtn" class="btn btn-sm" type="button">💡 Indice (−25/−50)</button>
+          <span id="dictPlaysMeta" style="font-size:11.5px;color:var(--text-muted);">2 gratuites</span>
+        </div>
+        <div id="dictHintBox" class="info-box hidden"></div>
+        <div id="dictOptions" class="grid-2 stack-sm" style="margin-top:10px;"></div>
+        <div id="dictInputWrap" class="hidden" style="margin-top:10px;">
+          <textarea id="dictAnswerInput" class="textarea" dir="rtl" placeholder="اكتب الآية هنا..." style="font-family:var(--font-ar);font-size:22px;min-height:80px;"></textarea>
+          <button id="dictSubmitBtn" class="btn btn-primary btn-block" style="margin-top:8px;" type="button">Valider la réponse</button>
+        </div>
+        <div id="dictFeedback" style="margin-top:12px;"></div>
+        <div id="dictNextWrap" class="hidden" style="text-align:center;margin-top:12px;">
+          <button id="dictNextBtn" class="btn btn-gold btn-sm" type="button">Manche suivante →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RADAR DES MUTASHABIHAT (QCM API + DISTRACTEURS) -->
+    <section id="view-mutashabihat" class="view hidden">
+      <div class="section-head">
+        <div><h2 class="section-title">Radar Mutashabihat</h2><p class="section-desc">QCM à distracteurs classés par similarité &amp; pièges</p></div>
+        <span class="badge tag-visual" id="mutScoreBadge">0 pts</span>
+      </div>
+      <div class="card">
+        <div class="grid-2">
+          <div class="field"><label for="mutDiffSelect">Difficulté</label>
+            <select id="mutDiffSelect" class="select">
+              <option value="facile">Facile (sim 0.15–0.35)</option>
+              <option value="intermediaire" selected>Intermédiaire (sim 0.35–0.65)</option>
+              <option value="expert">Expert Mutashabih (sim ≥ 0.60)</option>
+            </select>
+          </div>
+          <div class="field"><label for="mutVariantSelect">Variante</label>
+            <select id="mutVariantSelect" class="select">
+              <option value="suite_mutashabih">Suite exacte piégée</option>
+              <option value="meme_debut">Même début / intrus</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-wrap">
+          <button id="mutStartBtn" class="btn btn-gold btn-sm" type="button">🔍 Générer une question</button>
+          <button id="mut5050Btn" class="btn btn-sm hidden" type="button">Éliminer 1 piège (−30 pts)</button>
+        </div>
+      </div>
+      <div class="card card-gold">
+        <div id="mutPrompt" class="register-modern">Lancez une question pour tester votre discrimination face aux versets proches (<em>mutashabihat</em>).</div>
+        <div id="mutOptions" class="grid-2 stack-sm" style="margin-top:12px;"></div>
+        <div id="mutFeedback" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- JEUX MENTAUX : PUZZLE, FLASH HIFZ & VRAI/FAUX -->
+    <section id="view-mental" class="view hidden">
+      <div class="section-head">
+        <div><h2 class="section-title">Puzzle, Flash Hifz &amp; Vrai/Faux</h2><p class="section-desc">Mémoire de travail, ordre des versets &amp; vigilance</p></div>
+        <span class="badge tag-mental" id="mGameScoreBadge">0 pts</span>
+      </div>
+      <div class="card">
+        <div class="row-wrap" id="mGameTabs">
+          <button class="pill active" data-mgmode="puzzle" type="button">🧩 Puzzle du Mushaf</button>
+          <button class="pill" data-mgmode="flash" type="button">👁️ Mémoire Éclair</button>
+          <button class="pill" data-mgmode="tf" type="button">🎧 Vrai / Faux Hifz</button>
+        </div>
+      </div>
+      <div class="card card-gold">
+        <div id="mgHeader" class="row-wrap" style="justify-content:space-between;margin-bottom:10px;">
+          <span id="mgTag" class="badge tag-mental">Mental</span>
+          <span id="mgTimer" style="font-size:13px;font-weight:700;color:var(--gold-light);">—</span>
+        </div>
+        <div id="mgBody"></div>
+        <div id="mgFeedback" style="margin-top:12px;text-align:center;font-weight:600;"></div>
+        <div style="text-align:center;margin-top:12px;"><button id="mgNextBtn" class="btn btn-gold btn-sm" type="button">Nouveau défi →</button></div>
+      </div>
+    </section>
+
+    <!-- JOURNAL / BLOC-NOTES -->
+    <section id="view-journal" class="view hidden">
+      <div class="section-head">
+        <div><h2 class="section-title">Journal / Bloc-notes</h2><p class="section-desc">Pages &amp; chapitres sauvegardés hors-ligne</p></div>
+        <button id="newNoteBtn" class="btn btn-gold btn-sm" type="button">+ Nouvelle page</button>
+      </div>
+      <div class="card">
+        <div class="field"><label for="noteSelect">Page / Chapitre</label><select id="noteSelect" class="select"></select></div>
+        <div class="field"><label for="noteTitleInput">Titre</label><input id="noteTitleInput" class="input" type="text"></div>
+        <div class="field"><label for="noteBodyInput">Contenu</label><textarea id="noteBodyInput" class="textarea" placeholder="Vos objectifs de Hifz, pièges mutashabihat, versets à revoir..."></textarea></div>
+        <div class="row-wrap" style="justify-content:space-between;">
+          <div class="row-wrap">
+            <button id="saveNoteBtn" class="btn btn-primary btn-sm" type="button">💾 Sauvegarder</button>
+            <button id="exportNoteBtn" class="btn btn-sm" type="button">⬇ Exporter .txt</button>
+          </div>
+          <button id="deleteNoteBtn" class="btn btn-danger btn-sm" type="button">Supprimer</button>
+        </div>
+        <div id="noteMeta" style="margin-top:8px;font-size:11.5px;color:var(--text-muted);"></div>
+      </div>
+    </section>
+
+    <!-- SÉCURITÉ -->
+    <section id="view-security" class="view hidden">
+      <div class="section-head"><div><h2 class="section-title">Verrouillage &amp; Sécurité</h2><p class="section-desc">Empreinte digitale, mot de passe &amp; code unique KGM</p></div></div>
+      <div class="card card-gold">
+        <div class="card-title"><span>État</span><span class="badge" id="secStatusBadge">Désactivé</span></div>
+        <div class="field"><label for="secModeSelect">Méthode</label>
+          <select id="secModeSelect" class="select"><option value="pin">Mot de passe / Code</option><option value="biometric">Empreinte digitale + mot de passe</option></select>
+        </div>
+        <div class="field"><label for="secPinInput">Mot de passe (min. 4 caractères)</label><input id="secPinInput" class="input" type="password" placeholder="••••"></div>
+        <div class="row-wrap">
+          <button id="secEnableBtn" class="btn btn-primary" type="button">🔒 Activer</button>
+          <button id="secLockNowBtn" class="btn btn-sm hidden" type="button">Verrouiller</button>
+          <button id="secDisableBtn" class="btn btn-danger btn-sm hidden" type="button">Désactiver</button>
+        </div>
+        <div class="alert-box">Un <strong>code de réinitialisation unique propre à Kg-Mémo</strong> est généré et affiché <strong>une seule fois</strong>.</div>
+      </div>
+    </section>
+
+    <!-- PARAMÈTRES -->
+    <section id="view-settings" class="view hidden">
+      <div class="section-head"><div><h2 class="section-title">Paramètres &amp; Hors-ligne</h2><p class="section-desc">Pack Coran, statistiques SRS &amp; identité</p></div></div>
+      <div class="card">
+        <p style="font-size:13px;color:var(--text-muted);margin:0;">
+          • Application : <strong>Kg-Mémo</strong><br>• ID Android : <code>com.kelegn.kgmemo</code><br>
+          • Signature : <strong style="color:var(--gold-light);"># Kele-GN #</strong><br>
+          • Versets suivis en SRS : <strong id="srsCount">0</strong> • Sourates en cache : <strong id="offlineCount">0 / 114</strong>
+        </p>
+      </div>
+      <div class="card">
+        <div class="row-wrap" style="margin-bottom:8px;">
+          <button id="dlEssentialBtn" class="btn btn-primary btn-sm" type="button">⬇ Essentiel (Juz 'Amma)</button>
+          <button id="dlAllBtn" class="btn btn-gold btn-sm" type="button">⬇ Coran complet (1–114)</button>
+        </div>
+        <div id="dlStatus" style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">Prêt.</div>
+        <div class="progress-track"><div id="dlBar" class="progress-fill" style="width:0%"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <audio id="dictAudioEl" preload="none"></audio>
+
+  <div id="lockOverlay" class="fullscreen-overlay hidden">
+    <img src="icon.png" alt="Kg-Mémo" style="width:72px;height:72px;border-radius:16px;margin-bottom:10px;">
+    <h2 class="hero-appname" style="font-size:34px;">Kg-Mémo</h2>
+    <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 14px;">Verrouillé — # Kele-GN #</p>
+    <div class="card" style="width:100%;max-width:340px;text-align:left;">
+      <div class="field"><label for="unlockPinInput">Mot de passe</label><input id="unlockPinInput" class="input" type="password"></div>
+      <button id="unlockBtn" class="btn btn-primary btn-block" type="button">Déverrouiller</button>
+      <button id="unlockBioBtn" class="btn btn-gold btn-block hidden" style="margin-top:8px;" type="button">Empreinte digitale</button>
+      <button id="forgotPinBtn" class="btn btn-sm btn-block" style="margin-top:8px;" type="button">Mot de passe oublié ?</button>
+      <div id="resetRecoveryBox" class="hidden" style="margin-top:10px;">
+        <div class="field"><label for="unlockResetCodeInput">Code unique (KGM-XXXX-XXXX-XXXX)</label><input id="unlockResetCodeInput" class="input" type="text"></div>
+        <button id="confirmRecoveryBtn" class="btn btn-gold btn-sm btn-block" type="button">Réinitialiser</button>
+      </div>
+      <div id="unlockError" style="color:#fca5a5;font-size:12px;margin-top:8px;text-align:center;"></div>
+    </div>
+  </div>
+
+  <div id="resetCodeModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 style="margin:0 0 6px;font-family:var(--font-serif);font-size:24px;color:var(--gold-light);">Code unique — Kg-Mémo</h3>
+      <div class="alert-box"><strong>ALERTE :</strong> Affiché <strong>une seule fois</strong>. Notez-le immédiatement !</div>
+      <div id="resetCodeValue" class="reset-code-display">KGM-XXXX-XXXX-XXXX</div>
+      <button id="copyResetCodeBtn" class="btn btn-sm btn-block" type="button">📋 Copier le code</button>
+      <label style="display:flex;gap:8px;align-items:center;font-size:12px;margin:12px 0;cursor:pointer;">
+        <input id="confirmResetCodeCheck" type="checkbox"><span>J'ai noté ce code unique en lieu sûr.</span>
+      </label>
+      <button id="closeResetCodeModalBtn" class="btn btn-gold btn-block" type="button" disabled>Fermer</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="quran-core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

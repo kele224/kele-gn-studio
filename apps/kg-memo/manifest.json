@@ -1,0 +1,15 @@
+{
+  "name": "Kg-Mémo",
+  "short_name": "Kg-Mémo",
+  "description": "Mémorisation 20 min/page, 30 Juz, révision par intervalle sans répétition, dictée audio API, QCM Mutashabihat, jeux mentaux/auditifs/visuels et journal. # Kele-GN #",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#041317",
+  "theme_color": "#092128",
+  "orientation": "portrait",
+  "lang": "fr",
+  "author": "# Kele-GN #",
+  "id": "com.kelegn.kgmemo",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+}

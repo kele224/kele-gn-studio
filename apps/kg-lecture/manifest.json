@@ -1,0 +1,15 @@
+{
+  "name": "Kg-Lecture",
+  "short_name": "Kg-Lecture",
+  "description": "Coran complet (114 sourates), Tajwid audio arrière-plan, suivi vocal, prières, Qibla, Azkar, alarmes chapelet et jeux auditifs/visuels/mentaux. # Kele-GN #",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#051610",
+  "theme_color": "#0b3b2c",
+  "orientation": "portrait",
+  "lang": "fr",
+  "author": "# Kele-GN #",
+  "id": "com.kelegn.kglecture",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+}

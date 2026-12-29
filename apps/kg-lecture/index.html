@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#051610">
+  <meta name="description" content="Kg-Lecture — Coran complet (114 sourates), Tajwid audio en arrière-plan, suivi vocal, prières, Qibla, Azkar, alarmes chapelet et jeux. # Kele-GN #">
+  <meta name="author" content="# Kele-GN #">
+  <title>Kg-Lecture — # Kele-GN #</title>
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+</head>
+<body data-app="kg-lecture">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menuOpenBtn" class="icon-btn" type="button" aria-label="Ouvrir le menu">☰</button>
+      <div class="brand-wrap">
+        <h1 class="brand-title">Kg-Lecture</h1>
+        <p id="headerSubtitle" class="brand-sub">Accueil</p>
+      </div>
+    </div>
+    <span class="sig-pill"># Kele-GN #</span>
+  </header>
+
+  <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
+  <aside id="drawer" class="drawer" aria-label="Navigation Kg-Lecture">
+    <div class="drawer-header">
+      <div class="drawer-brand">
+        <img src="icon.png" alt="Kg-Lecture">
+        <div>
+          <div class="brand-title" style="font-size:21px;">Kg-Lecture</div>
+          <div style="font-size:11px;color:var(--text-muted);">com.kelegn.kglecture</div>
+        </div>
+      </div>
+      <button id="menuCloseBtn" class="icon-btn" type="button" aria-label="Fermer le menu">✕</button>
+    </div>
+    <nav class="drawer-nav" id="drawerNav">
+      <div class="nav-group-label">Essentiel</div>
+      <button class="nav-item active" data-view="home" type="button"><span class="nav-ico">🏠</span>Accueil</button>
+      <button class="nav-item" data-view="quran" type="button"><span class="nav-ico">📖</span>Coran (114 sourates) &amp; Audio</button>
+      <button class="nav-item" data-view="pitch" type="button"><span class="nav-ico">🎙️</span>Ton, Rythme &amp; Gamme</button>
+
+      <div class="nav-group-label">Jeux Lecture &amp; Oreille</div>
+      <button class="nav-item" data-view="games" type="button"><span class="nav-ico">🎮</span>Jeux Auditifs, Visuels &amp; Mentaux</button>
+
+      <div class="nav-group-label">Vie Spirituelle</div>
+      <button class="nav-item" data-view="azkar" type="button"><span class="nav-ico">🤲</span>Azkar (Matin, Soir, Sommeil)</button>
+      <button class="nav-item" data-view="prayer" type="button"><span class="nav-ico">🕌</span>Prières, Calendriers &amp; Qibla</button>
+      <button class="nav-item" data-view="alarms" type="button"><span class="nav-ico">⏰</span>Alarmes &amp; Chapelet</button>
+
+      <div class="nav-group-label">Application</div>
+      <button class="nav-item" data-view="security" type="button"><span class="nav-ico">🔒</span>Verrouillage &amp; Sécurité</button>
+      <button class="nav-item" data-view="settings" type="button"><span class="nav-ico">⚙️</span>Paramètres &amp; Hors-ligne</button>
+    </nav>
+    <div class="drawer-footer"><span>Signature interne</span><strong style="color:var(--gold-light);"># Kele-GN #</strong></div>
+  </aside>
+
+  <main class="app-main">
+    <!-- ACCUEIL ÉPURÉ -->
+    <section id="view-home" class="view">
+      <div class="card card-gold hero-home">
+        <img src="icon.png" alt="Kg-Lecture" class="hero-icon">
+        <div class="hero-ornament">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+        <h2 class="hero-appname">Kg-Lecture</h2>
+        <p class="hero-tagline">Lecture intégrale, maîtres du Tajwid en arrière-plan, suivi vocal et vie spirituelle quotidienne.</p>
+        <div class="row-wrap" style="justify-content:center;margin-bottom:10px;">
+          <span class="badge" id="homeGregDate">—</span>
+          <span class="badge" id="homeHijriDate">—</span>
+        </div>
+        <div class="info-box" style="display:flex;justify-content:space-between;align-items:center;text-align:left;max-width:420px;margin:0 auto;">
+          <div>
+            <div style="font-size:11px;color:var(--text-muted);">Prochaine prière</div>
+            <div id="homeNextPrayerName" style="font-size:16px;font-weight:700;color:var(--ok);">—</div>
+          </div>
+          <div style="text-align:right;">
+            <div id="homeNextPrayerTime" style="font-size:18px;font-weight:800;color:var(--gold-light);">--:--</div>
+            <div id="homeNextPrayerCountdown" style="font-size:11px;color:var(--text-muted);">—</div>
+          </div>
+        </div>
+        <div class="home-actions">
+          <button id="homeResumeBtn" class="btn btn-gold" type="button">📖 Reprendre la lecture</button>
+          <button id="homeOpenMenuBtn" class="btn" type="button">☰ Tous les modules</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Verset de méditation</span><span class="badge" id="dailyVerseRef">2:152</span></div>
+        <p class="daily-verse-ar" id="dailyVerseAr"></p>
+        <p class="daily-verse-fr" id="dailyVerseFr"></p>
+      </div>
+      <div class="app-footer"><strong>Kg-Lecture</strong> • Famille Kg • Signature <strong># Kele-GN #</strong></div>
+    </section>
+
+    <!-- CORAN COMPLET (114 SOURATES) -->
+    <section id="view-quran" class="view hidden">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Saint Coran</h2>
+          <p class="section-desc">114 sourates • Tajwid audio arrière-plan &amp; téléchargement</p>
+        </div>
+        <button id="quranBackToList" class="btn btn-sm hidden" type="button">← Liste</button>
+      </div>
+
+      <div id="quranListPanel">
+        <div class="card">
+          <div class="field"><input id="quranSearch" class="input" type="search" placeholder="Rechercher une sourate (nom, arabe, 1 à 114)..."></div>
+          <div class="row-wrap">
+            <button class="pill active" data-qfilter="all" type="button">114 Sourates</button>
+            <button class="pill" data-qfilter="Mecquoise" type="button">Mecquoises</button>
+            <button class="pill" data-qfilter="Médinoise" type="button">Médinoises</button>
+            <button class="pill" data-qfilter="fav" type="button">★ Favoris</button>
+            <button class="pill" data-qfilter="offline" type="button">⬇ Hors-ligne</button>
+          </div>
+        </div>
+        <div id="surahCountLabel" style="font-size:12px;color:var(--text-muted);margin:0 4px 8px;">114 sourates</div>
+        <div id="surahList" class="surah-list"></div>
+      </div>
+
+      <div id="quranReaderPanel" class="hidden">
+        <div class="card card-gold">
+          <div class="row-wrap" style="justify-content:space-between;">
+            <div>
+              <div id="readerTitle" style="font-family:var(--font-serif);font-size:25px;font-weight:700;color:var(--gold-light);">—</div>
+              <div id="readerMeta" style="font-size:12px;color:var(--text-muted);">—</div>
+            </div>
+            <button id="readerFavBtn" class="btn btn-sm" type="button">☆ Favori</button>
+          </div>
+          <div class="field" style="margin-top:10px;">
+            <label for="reciterSelect">Récitateur (maîtres du Tajwid)</label>
+            <select id="reciterSelect" class="select"></select>
+          </div>
+          <div class="row-wrap" style="margin-bottom:10px;">
+            <button id="readerPlayBtn" class="btn btn-primary btn-sm" type="button">▶ Écouter sourate</button>
+            <button id="readerDownloadTextBtn" class="btn btn-sm" type="button">⬇ Sauver texte</button>
+            <button id="readerDownloadAudioBtn" class="btn btn-sm" type="button">⬇ Sauver audio</button>
+          </div>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <div class="field" style="margin:0;"><label for="repStart">Verset début</label><input id="repStart" class="input" type="number" min="1" value="1"></div>
+            <div class="field" style="margin:0;"><label for="repEnd">Verset fin</label><input id="repEnd" class="input" type="number" min="1" value="7"></div>
+            <div class="field" style="margin:0;"><label for="repEach">Répéter chaque verset (×)</label><input id="repEach" class="input" type="number" min="1" max="50" value="3"></div>
+            <div class="field" style="margin:0;"><label for="repLoop">Boucler l'intervalle (×)</label><input id="repLoop" class="input" type="number" min="1" max="50" value="2"></div>
+          </div>
+          <button id="readerPlayRepeatBtn" class="btn btn-gold btn-sm btn-block" type="button" style="margin-bottom:10px;">🔁 Répétition verset par verset</button>
+          <div class="row-wrap" style="margin-bottom:8px;">
+            <button class="pill active" data-readmode="both" type="button">Arabe + Français</button>
+            <button class="pill" data-readmode="ar" type="button">Arabe seul</button>
+            <button class="pill" data-readmode="memo" type="button">Masqué</button>
+          </div>
+          <div class="row-wrap" style="justify-content:space-between;">
+            <div class="row-wrap"><button class="btn btn-sm" data-font-minus type="button">A−</button><button class="btn btn-sm" data-font-plus type="button">A+</button></div>
+            <div class="row-wrap">
+              <button class="pill active" data-theme-opt="emerald" type="button">Émeraude</button>
+              <button class="pill" data-theme-opt="night" type="button">Nuit</button>
+              <button class="pill" data-theme-opt="sepia" type="button">Sépia</button>
+            </div>
+          </div>
+        </div>
+        <div id="readerStatus" class="info-box hidden"></div>
+        <div id="readerVerses" class="card"></div>
+      </div>
+    </section>
+
+    <!-- JEUX AUDITIFS, VISUELS & MENTAUX -->
+    <section id="view-games" class="view hidden">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Jeux Lecture &amp; Oreille</h2>
+          <p class="section-desc">4 défis auditifs, visuels &amp; mentaux avec série et scores</p>
+        </div>
+        <div class="row-wrap">
+          <span class="badge badge-ok" id="lgScoreBadge">Score : 0</span>
+          <span class="badge" id="lgStreakBadge">Série : 0</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="game-type-grid" id="lgGameTabs">
+          <button class="pill active" data-lgmode="echo" type="button">🎧 Écho du Tajwid</button>
+          <button class="pill" data-lgmode="ear" type="button">🎧 Sourate à l'oreille</button>
+          <button class="pill" data-lgmode="silhouette" type="button">👁️ Silhouette du verset</button>
+          <button class="pill" data-lgmode="qafiyah" type="button">🧠 Chaîne Qafiyah</button>
+        </div>
+      </div>
+      <div class="card card-gold">
+        <div class="row-wrap" style="justify-content:space-between;margin-bottom:10px;">
+          <span id="lgTypeTag" class="badge tag-audio">Auditif</span>
+          <span id="lgMetaInfo" style="font-size:12px;color:var(--text-muted);">—</span>
+        </div>
+        <div id="lgPrompt" style="margin-bottom:14px;"></div>
+        <div id="lgAudioControls" class="row-wrap hidden" style="justify-content:center;margin-bottom:12px;">
+          <button id="lgPlayBtn" class="btn btn-primary btn-sm" type="button">▶ Écouter</button>
+          <button id="lgSlowBtn" class="btn btn-sm" type="button">0.75× Tajwid</button>
+          <span id="lgPlaysLeft" style="font-size:11.5px;color:var(--text-muted);">2 écoutes gratuites</span>
+        </div>
+        <div id="lgOptions" class="grid-2 stack-sm"></div>
+        <div id="lgFeedback" style="margin-top:12px;font-size:13.5px;font-weight:600;text-align:center;"></div>
+        <div style="text-align:center;margin-top:12px;">
+          <button id="lgNextBtn" class="btn btn-gold btn-sm" type="button">Manche suivante →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUIVI VOCAL : TON, RYTHME & GAMME -->
+    <section id="view-pitch" class="view hidden">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Ton, Rythme &amp; Gamme</h2>
+          <p class="section-desc">Analyse vocale micro en direct pour imiter un récitateur</p>
+        </div>
+      </div>
+      <div class="card card-gold">
+        <canvas id="pitchCanvas" class="pitch-canvas" width="600" height="150"></canvas>
+        <div class="grid-3" style="margin-top:12px;">
+          <div class="stat-box"><div class="stat-val" id="pitchHz">-- Hz</div><div class="stat-lbl">Fréquence</div></div>
+          <div class="stat-box"><div class="stat-val" id="pitchNote">--</div><div class="stat-lbl">Note / Gamme</div></div>
+          <div class="stat-box"><div class="stat-val" id="pitchLevel">--</div><div class="stat-lbl">Intensité</div></div>
+        </div>
+        <div class="row-wrap" style="justify-content:center;margin-top:14px;">
+          <button id="pitchStartBtn" class="btn btn-primary" type="button">🎙️ Démarrer l'analyse</button>
+          <button id="pitchStopBtn" class="btn btn-danger hidden" type="button">■ Arrêter</button>
+        </div>
+        <div id="pitchStatus" class="info-box">Appuyez sur <strong>Démarrer l'analyse</strong> et récitez. Maintenez une note stable pour caler votre maqâm sur le récitateur.</div>
+      </div>
+    </section>
+
+    <!-- AZKAR -->
+    <section id="view-azkar" class="view hidden">
+      <div class="section-head">
+        <div><h2 class="section-title">Azkar</h2><p class="section-desc">Matin, soir, avant de dormir &amp; personnalisés</p></div>
+        <button id="toggleAddAzkarBtn" class="btn btn-primary btn-sm" type="button">+ Azkar</button>
+      </div>
+      <div class="card">
+        <div id="azkarTabs" class="row-wrap" style="margin-bottom:8px;"></div>
+        <div class="row-wrap" style="justify-content:space-between;">
+          <span id="azkarProgressBadge" class="badge">0 / 0 complétés</span>
+          <button id="resetAzkarBtn" class="btn btn-sm" type="button">↺ Remettre à 0</button>
+        </div>
+      </div>
+      <div id="addAzkarPanel" class="card hidden">
+        <div class="field"><label for="newAzkarTitle">Titre</label><input id="newAzkarTitle" class="input" type="text" placeholder="Ex: Istighfar"></div>
+        <div class="grid-2">
+          <div class="field"><label for="newAzkarCat">Moment</label>
+            <select id="newAzkarCat" class="select">
+              <option value="matin">Matin</option><option value="soir">Soir</option>
+              <option value="sommeil">Avant de dormir</option><option value="priere">Après la prière</option>
+            </select>
+          </div>
+          <div class="field"><label for="newAzkarTarget">Nombre</label><input id="newAzkarTarget" class="input" type="number" min="1" value="33"></div>
+        </div>
+        <div class="field"><label for="newAzkarAr">Arabe</label><input id="newAzkarAr" class="input" type="text" dir="rtl" placeholder="أَسْتَغْفِرُ اللَّهَ"></div>
+        <div class="field"><label for="newAzkarFr">Sens français</label><input id="newAzkarFr" class="input" type="text" placeholder="Je demande pardon à Allah"></div>
+        <button id="saveAzkarBtn" class="btn btn-primary btn-sm" type="button">Enregistrer</button>
+      </div>
+      <div id="azkarList"></div>
+    </section>
+
+    <!-- PRIÈRES, DOUBLE CALENDRIER & QIBLA -->
+    <section id="view-prayer" class="view hidden">
+      <div class="section-head">
+        <div><h2 class="section-title">Prières, Calendriers &amp; Qibla</h2><p class="section-desc">Grégorien, Hégirien, mode auto/manuel &amp; boussole</p></div>
+      </div>
+      <div class="card card-gold">
+        <div class="grid-2">
+          <div class="stat-box"><div class="stat-lbl">Grégorien</div><div id="prayerGregDate" style="font-weight:700;font-size:14px;margin-top:4px;">—</div></div>
+          <div class="stat-box"><div class="stat-lbl">Hégirien</div><div id="prayerHijriDate" style="font-weight:700;font-size:14px;color:var(--gold-light);margin-top:4px;">—</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <span>Horaires de prière</span>
+          <div class="row-wrap">
+            <button id="prayerModeAuto" class="pill active" type="button">Auto</button>
+            <button id="prayerModeManual" class="pill" type="button">Manuel</button>
+          </div>
+        </div>
+        <div id="prayerAutoControls" class="grid-2">
+          <div class="field"><label for="cityPresetSelect">Ville</label>
+            <select id="cityPresetSelect" class="select">
+              <option value="9.537,-13.677,0">Conakry (Guinée)</option>
+              <option value="11.316,-12.283,0">Labé (Guinée)</option>
+              <option value="10.388,-9.305,0">Kankan (Guinée)</option>
+              <option value="7.757,-8.817,0">Nzérékoré (Guinée)</option>
+              <option value="14.693,-17.447,0">Dakar (Sénégal)</option>
+              <option value="12.639,-8.003,0">Bamako (Mali)</option>
+              <option value="5.359,-4.008,0">Abidjan (Côte d'Ivoire)</option>
+              <option value="48.856,2.352,1">Paris (France)</option>
+              <option value="21.422,39.826,3">La Mecque</option>
+            </select>
+          </div>
+          <div class="field"><label>Position GPS</label><button id="gpsLocateBtn" class="btn btn-block" type="button">📍 Ma position</button></div>
+        </div>
+        <div id="prayerList"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Direction de la Qibla</span><span class="badge" id="qiblaAngleBadge">—°</span></div>
+        <div class="compass-wrap">
+          <svg class="compass-svg" viewBox="0 0 220 220" aria-label="Boussole Qibla">
+            <circle cx="110" cy="110" r="98" fill="#04150f" stroke="#d4af37" stroke-width="3"/>
+            <text x="110" y="28" text-anchor="middle" fill="#f4df9a" font-size="14" font-weight="700">N</text>
+            <text x="110" y="200" text-anchor="middle" fill="#a2baae" font-size="12">S</text>
+            <text x="20" y="115" text-anchor="middle" fill="#a2baae" font-size="12">O</text>
+            <text x="200" y="115" text-anchor="middle" fill="#a2baae" font-size="12">E</text>
+            <g id="qiblaNeedle" transform="rotate(0 110 110)">
+              <polygon points="110,32 100,114 110,104 120,114" fill="#18b57d" stroke="#f4de91" stroke-width="1.5"/>
+              <circle cx="110" cy="110" r="7" fill="#d4af37"/>
+              <text x="110" y="54" text-anchor="middle" font-size="14">🕋</text>
+            </g>
+          </svg>
+          <div id="qiblaStatus" style="font-size:12px;color:var(--text-muted);text-align:center;">Alignez le nord du téléphone ou activez la boussole du capteur.</div>
+          <button id="enableCompassBtn" class="btn btn-sm" type="button">🧭 Activer boussole</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALARMES & CHAPELET OBLIGATOIRE -->
+    <section id="view-alarms" class="view hidden">
+      <div class="section-head"><div><h2 class="section-title">Alarmes &amp; Sommeil</h2><p class="section-desc">Sonneries multiples &amp; chapelet tactile obligatoire</p></div></div>
+      <div class="card card-gold">
+        <div class="card-title"><span>🌙 Alarme Sommeil &amp; Réveil (Chapelet obligatoire)</span></div>
+        <div class="grid-2">
+          <div class="field"><label for="sleepMinutes">Dormir : compte à rebours (min)</label><input id="sleepMinutes" class="input" type="number" min="1" max="480" value="30"></div>
+          <div class="field"><label for="wakeTimeInput">Réveil : heure exacte</label><input id="wakeTimeInput" class="input" type="time" value="05:00"></div>
+          <div class="field"><label for="mandatoryAzkarSelect">Azkar obligatoire</label><select id="mandatoryAzkarSelect" class="select"></select></div>
+          <div class="field"><label for="mandatoryCountInput">Nombre obligatoire</label><input id="mandatoryCountInput" class="input" type="number" min="1" max="1000" value="33"></div>
+        </div>
+        <div class="field"><label for="sleepToneSelect">Sonnerie (sourate, intégrée, téléphone ou URL)</label><select id="sleepToneSelect" class="select"></select></div>
+        <div class="row-wrap">
+          <button id="startSleepBtn" class="btn btn-primary btn-sm" type="button">🌙 Compte à rebours</button>
+          <button id="armWakeBtn" class="btn btn-gold btn-sm" type="button">Activer réveil</button>
+          <button id="cancelSleepBtn" class="btn btn-danger btn-sm hidden" type="button">✕ Annuler</button>
+          <button id="testTasbihBtn" class="btn btn-sm" type="button">🔔 Tester chapelet</button>
+        </div>
+        <div id="sleepStatus" class="info-box hidden"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🎵 Sonneries personnalisées</span></div>
+        <div class="field"><label for="localAudioUpload">Ajouter audio du téléphone</label><input id="localAudioUpload" class="input" type="file" accept="audio/*"></div>
+        <div class="row-wrap">
+          <input id="customToneUrl" class="input" style="flex:1;min-width:160px;" type="url" placeholder="URL audio (.mp3, .ogg)...">
+          <button id="addCustomToneBtn" class="btn btn-sm" type="button">+ Ajouter</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>⏰ Mes alarmes indépendantes</span></div>
+        <div class="grid-2">
+          <div class="field"><label for="newAlarmLabel">Titre</label><input id="newAlarmLabel" class="input" type="text" placeholder="Ex: Lecture Al-Mulk"></div>
+          <div class="field"><label for="newAlarmTime">Heure</label><input id="newAlarmTime" class="input" type="time" value="21:00"></div>
+        </div>
+        <div class="field"><label for="newAlarmTone">Sonnerie dédiée</label><select id="newAlarmTone" class="select"></select></div>
+        <button id="addAlarmBtn" class="btn btn-primary btn-sm" type="button">+ Ajouter l'alarme</button>
+        <div id="alarmsList" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <!-- SÉCURITÉ -->
+    <section id="view-security" class="view hidden">
+      <div class="section-head"><div><h2 class="section-title">Verrouillage &amp; Sécurité</h2><p class="section-desc">Empreinte digitale, mot de passe &amp; code unique KGL</p></div></div>
+      <div class="card card-gold">
+        <div class="card-title"><span>État</span><span class="badge" id="secStatusBadge">Désactivé</span></div>
+        <div class="field"><label for="secModeSelect">Méthode</label>
+          <select id="secModeSelect" class="select"><option value="pin">Mot de passe / Code</option><option value="biometric">Empreinte digitale + mot de passe</option></select>
+        </div>
+        <div class="field"><label for="secPinInput">Nouveau mot de passe (min. 4 caractères)</label><input id="secPinInput" class="input" type="password" placeholder="••••"></div>
+        <div class="row-wrap">
+          <button id="secEnableBtn" class="btn btn-primary" type="button">🔒 Activer</button>
+          <button id="secLockNowBtn" class="btn btn-sm hidden" type="button">Verrouiller</button>
+          <button id="secDisableBtn" class="btn btn-danger btn-sm hidden" type="button">Désactiver</button>
+        </div>
+        <div class="alert-box">Un <strong>code de réinitialisation unique propre à Kg-Lecture</strong> est généré à l'activation et affiché <strong>une seule fois</strong>.</div>
+      </div>
+    </section>
+
+    <!-- PARAMÈTRES -->
+    <section id="view-settings" class="view hidden">
+      <div class="section-head"><div><h2 class="section-title">Paramètres &amp; Hors-ligne</h2><p class="section-desc">Stockage, packs Coran &amp; identité</p></div></div>
+      <div class="card">
+        <p style="font-size:13px;color:var(--text-muted);margin:0;">
+          • Application : <strong>Kg-Lecture</strong><br>• ID Android : <code>com.kelegn.kglecture</code><br>
+          • Signature : <strong style="color:var(--gold-light);"># Kele-GN #</strong><br>
+          • Sourates enregistrées hors-ligne : <strong id="offlineCount">0 / 114</strong>
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Télécharger le Coran hors-ligne</span></div>
+        <div class="row-wrap" style="margin-bottom:8px;">
+          <button id="dlEssentialBtn" class="btn btn-primary btn-sm" type="button">⬇ Essentiel (Al-Fatiha + Juz 'Amma)</button>
+          <button id="dlAllBtn" class="btn btn-gold btn-sm" type="button">⬇ Coran complet (1–114)</button>
+        </div>
+        <div id="dlStatus" style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">Prêt.</div>
+        <div class="progress-track"><div id="dlBar" class="progress-fill" style="width:0%"></div></div>
+      </div>
+      <div class="card"><button id="clearCacheBtn" class="btn btn-danger btn-sm" type="button">Vider les caches hors-ligne</button></div>
+    </section>
+  </main>
+
+  <!-- Barre audio persistante (MediaSession écran verrouillé) -->
+  <div id="audioBar" class="audio-bar hidden">
+    <div class="audio-bar-top">
+      <button id="audioPrevBtn" class="icon-btn" style="width:34px;height:34px;font-size:13px;" type="button">⏮</button>
+      <button id="audioPlayPauseBtn" class="icon-btn" style="width:36px;height:36px;font-size:15px;" type="button">▶</button>
+      <button id="audioNextBtn" class="icon-btn" style="width:34px;height:34px;font-size:13px;" type="button">⏭</button>
+      <div class="audio-meta"><div id="audioTitle" class="audio-title">—</div><div id="audioSub" class="audio-sub">—</div></div>
+      <select id="audioSpeedSelect" class="select" style="width:66px;padding:4px;font-size:11.5px;">
+        <option value="0.6">0.6×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option>
+        <option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+      </select>
+      <button id="audioLoopBtn" class="icon-btn" style="width:34px;height:34px;font-size:13px;" type="button">🔁</button>
+      <button id="audioCloseBtn" class="icon-btn" style="width:34px;height:34px;font-size:13px;" type="button">✕</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <input id="audioSeek" class="audio-progress" type="range" min="0" max="100" value="0">
+      <span id="audioTimeLabel" style="font-size:11px;color:var(--text-muted);">00:00</span>
+    </div>
+    <audio id="audioEl" preload="metadata"></audio>
+    <audio id="gameAudioEl" preload="none"></audio>
+  </div>
+
+  <!-- Overlay Chapelet obligatoire -->
+  <div id="tasbihOverlay" class="fullscreen-overlay hidden">
+    <span class="sig-pill" style="margin-bottom:8px;"># Kele-GN #</span>
+    <h2 id="tasbihTitle" style="font-family:var(--font-serif);font-size:30px;color:var(--gold-light);margin:0;">Alarme Azkar</h2>
+    <p id="tasbihAr" class="daily-verse-ar" style="max-width:460px;margin:8px 0 4px;"></p>
+    <p id="tasbihFr" style="font-size:13px;color:var(--text-muted);max-width:420px;margin:0;"></p>
+    <button id="tasbihTapBtn" class="tasbih-btn" type="button"><span id="tasbihCount" class="tasbih-count">0</span><span id="tasbihTarget" class="tasbih-target">/ 33</span></button>
+    <p style="font-size:12.5px;color:var(--gold-light);max-width:320px;">L'alarme ne se coupe qu'une fois le nombre requis atteint.</p>
+    <button id="tasbihStopSimpleBtn" class="btn btn-danger btn-sm hidden" type="button">Arrêter l'alarme</button>
+  </div>
+
+  <!-- Overlay Verrouillage -->
+  <div id="lockOverlay" class="fullscreen-overlay hidden">
+    <img src="icon.png" alt="Kg-Lecture" style="width:72px;height:72px;border-radius:16px;margin-bottom:10px;">
+    <h2 class="hero-appname" style="font-size:34px;">Kg-Lecture</h2>
+    <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 14px;">Verrouillé — # Kele-GN #</p>
+    <div class="card" style="width:100%;max-width:340px;text-align:left;">
+      <div class="field"><label for="unlockPinInput">Mot de passe</label><input id="unlockPinInput" class="input" type="password" placeholder="••••"></div>
+      <button id="unlockBtn" class="btn btn-primary btn-block" type="button">Déverrouiller</button>
+      <button id="unlockBioBtn" class="btn btn-gold btn-block hidden" style="margin-top:8px;" type="button">Empreinte digitale</button>
+      <button id="forgotPinBtn" class="btn btn-sm btn-block" style="margin-top:8px;" type="button">Mot de passe oublié ?</button>
+      <div id="resetRecoveryBox" class="hidden" style="margin-top:10px;">
+        <div class="field"><label for="unlockResetCodeInput">Code unique (KGL-XXXX-XXXX-XXXX)</label><input id="unlockResetCodeInput" class="input" type="text"></div>
+        <button id="confirmRecoveryBtn" class="btn btn-gold btn-sm btn-block" type="button">Réinitialiser</button>
+      </div>
+      <div id="unlockError" style="color:#fca5a5;font-size:12px;margin-top:8px;text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- Modal Code Unique -->
+  <div id="resetCodeModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 style="margin:0 0 6px;font-family:var(--font-serif);font-size:24px;color:var(--gold-light);">Code unique — Kg-Lecture</h3>
+      <div class="alert-box"><strong>ALERTE :</strong> Affiché <strong>une seule fois</strong>. Notez-le immédiatement !</div>
+      <div id="resetCodeValue" class="reset-code-display">KGL-XXXX-XXXX-XXXX</div>
+      <button id="copyResetCodeBtn" class="btn btn-sm btn-block" type="button">📋 Copier le code</button>
+      <label style="display:flex;gap:8px;align-items:center;font-size:12px;margin:12px 0;cursor:pointer;">
+        <input id="confirmResetCodeCheck" type="checkbox"><span>J'ai noté ce code unique en lieu sûr.</span>
+      </label>
+      <button id="closeResetCodeModalBtn" class="btn btn-gold btn-block" type="button" disabled>Fermer</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="quran-core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
