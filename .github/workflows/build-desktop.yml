@@ -1,0 +1,65 @@
+# ==============================================================================
+# Kele-GN Studio — Build Desktop (Electron / Tauri)
+# Signature : # Kele-GN #
+# ==============================================================================
+name: "Build Desktop (Electron / Tauri) — # Kele-GN #"
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_dir:
+        description: "Dossier du projet Desktop"
+        required: true
+        type: string
+      framework:
+        description: "Framework Desktop"
+        required: false
+        type: choice
+        options: [electron, tauri]
+        default: "electron"
+      target_os:
+        description: "Système cible"
+        required: false
+        type: choice
+        options: [ubuntu-latest, windows-latest]
+        default: "ubuntu-latest"
+
+permissions:
+  contents: read
+
+jobs:
+  build-desktop:
+    name: "Compilation Desktop — # Kele-GN #"
+    runs-on: ${{ inputs.target_os }}
+    env:
+      APP_DIR: ${{ inputs.app_dir }}
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: "Build Electron"
+        if: ${{ inputs.framework == 'electron' }}
+        run: |
+          cd "$APP_DIR"
+          npm install --no-audit --no-fund
+          npm run build --if-present
+          npx electron-builder --publish never
+
+      - name: "Build Tauri"
+        if: ${{ inputs.framework == 'tauri' }}
+        run: |
+          cd "$APP_DIR"
+          npm install --no-audit --no-fund
+          npm run tauri build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-build
+          path: |
+            ${{ inputs.app_dir }}/dist/**
+            ${{ inputs.app_dir }}/src-tauri/target/release/bundle/**
+          if-no-files-found: warn
+          retention-days: 30

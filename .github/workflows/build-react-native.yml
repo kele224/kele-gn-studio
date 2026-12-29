@@ -1,0 +1,64 @@
+# ==============================================================================
+# Kele-GN Studio — Build Android (React Native / Expo)
+# Signature : # Kele-GN #
+# ==============================================================================
+name: "Build APK/AAB (React Native / Expo) — # Kele-GN #"
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_dir:
+        description: "Dossier du projet React Native / Expo"
+        required: true
+        type: string
+      build_type:
+        description: "Type de compilation"
+        required: false
+        type: choice
+        options: [debug, release]
+        default: "debug"
+
+permissions:
+  contents: read
+
+jobs:
+  build-rn:
+    name: "Compilation React Native — # Kele-GN #"
+    runs-on: ubuntu-latest
+    env:
+      APP_DIR: ${{ inputs.app_dir }}
+      BUILD_TYPE: ${{ inputs.build_type }}
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: "Installer & compiler Android"
+        run: |
+          test -f "$APP_DIR/package.json" || { echo "::error::package.json manquant dans $APP_DIR"; exit 1; }
+          cd "$APP_DIR"
+          npm install --no-audit --no-fund
+          if [ ! -d "android" ]; then
+            npx expo prebuild --platform android --non-interactive
+          fi
+          cd android
+          chmod +x gradlew
+          CAP_TYPE=$(echo "$BUILD_TYPE" | sed 's/^./\U&/')
+          ./gradlew "assemble${CAP_TYPE}" --no-daemon
+
+          SLUG=$(echo "$APP_DIR" | sed 's|.*/||; s|[^a-zA-Z0-9._-]|-|g')
+          mkdir -p "$GITHUB_WORKSPACE/dist-rn"
+          cp "app/build/outputs/apk/${BUILD_TYPE}/"*.apk "$GITHUB_WORKSPACE/dist-rn/"
+          echo "ARTIFACT_NAME=${SLUG}-rn-${BUILD_TYPE}-apk" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          path: dist-rn/*
+          retention-days: 30

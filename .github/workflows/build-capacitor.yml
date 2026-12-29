@@ -90,23 +90,72 @@ jobs:
 
           npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
 
-          # Installation automatique des plugins déclarés dans kelegn.app.json (le cas échéant)
+          # Installation automatique des plugins déclarés dans kelegn.app.json (compatibilité Capacitor 6)
           if [ -f "www/kelegn.app.json" ]; then
             PLUGINS=$(node -e '
               const fs = require("fs");
               const m = JSON.parse(fs.readFileSync("www/kelegn.app.json", "utf8"));
               const pkgs = (m.plugins || [])
-                .map(p => p.package)
+                .map(p => typeof p === "string" ? p : p.package)
                 .filter(p => p && !["@capacitor/core", "@capacitor/cli", "@capacitor/android"].includes(p));
-              console.log(pkgs.join(" "));
+              console.log([...new Set(pkgs)].join(" "));
             ')
             if [ -n "$PLUGINS" ]; then
-              echo "Installation des plugins Kele-GN : $PLUGINS"
-              npm install --no-audit --no-fund $PLUGINS
+              RESOLVED=""
+              for PKG in $PLUGINS; do
+                if echo "$PKG" | grep -qE '^(@[^/]+/)?[^@]+@'; then
+                  RESOLVED="$RESOLVED $PKG"
+                elif npm view "${PKG}@6" version >/dev/null 2>&1; then
+                  RESOLVED="$RESOLVED ${PKG}@6"
+                else
+                  RESOLVED="$RESOLVED $PKG"
+                fi
+              done
+              echo "Installation des plugins Kele-GN : $RESOLVED"
+              npm install --no-audit --no-fund $RESOLVED
             fi
           fi
 
           npx cap add android
+
+          # Injection automatique des permissions Android selon les plugins installés
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ]; then
+            python3 - "$MANIFEST" << 'PY'
+          import json, sys
+          path = sys.argv[1]
+          pkg_json = json.load(open("package.json", encoding="utf-8"))
+          deps = set(pkg_json.get("dependencies", {}).keys())
+          perms = {
+              "android.permission.INTERNET",
+              "android.permission.ACCESS_NETWORK_STATE",
+              "android.permission.VIBRATE",
+          }
+          mapping = {
+              "@capacitor/camera": ["android.permission.CAMERA", "android.permission.READ_MEDIA_IMAGES"],
+              "@capacitor-mlkit/barcode-scanning": ["android.permission.CAMERA"],
+              "@capacitor/geolocation": ["android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"],
+              "@capacitor/local-notifications": ["android.permission.POST_NOTIFICATIONS", "android.permission.SCHEDULE_EXACT_ALARM", "android.permission.RECEIVE_BOOT_COMPLETED", "android.permission.WAKE_LOCK"],
+              "@capacitor/push-notifications": ["android.permission.POST_NOTIFICATIONS"],
+              "@capgo/capacitor-native-biometric": ["android.permission.USE_BIOMETRIC"],
+              "@capacitor-community/keep-awake": ["android.permission.WAKE_LOCK"],
+              "@capacitor-community/contacts": ["android.permission.READ_CONTACTS"],
+              "@capacitor-community/native-audio": ["android.permission.FOREGROUND_SERVICE", "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"],
+              "@capacitor-community/bluetooth-le": ["android.permission.BLUETOOTH", "android.permission.BLUETOOTH_ADMIN", "android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_CONNECT"],
+              "@capacitor-community/speech-recognition": ["android.permission.RECORD_AUDIO"],
+          }
+          for dep, plist in mapping.items():
+              if dep in deps:
+                  perms.update(plist)
+          xml = open(path, encoding="utf-8").read()
+          to_add = [f'    <uses-permission android:name="{p}" />' for p in sorted(perms) if f'android:name="{p}"' not in xml]
+          if to_add:
+              xml = xml.replace("</manifest>", "\n" + "\n".join(to_add) + "\n</manifest>")
+              open(path, "w", encoding="utf-8").write(xml)
+          print(f"Permissions Android injectées : {len(to_add)}")
+          PY
+          fi
+
           npx cap sync android
 
       - name: Appliquer l'icône personnalisée (si présente)

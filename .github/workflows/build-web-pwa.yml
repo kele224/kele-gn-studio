@@ -1,0 +1,54 @@
+# ==============================================================================
+# Kele-GN Studio — Build Web & PWA (HTML/JS, React, Vite, Vue, Svelte, Next)
+# Signature : # Kele-GN #
+# ==============================================================================
+name: "Build Web / PWA — # Kele-GN #"
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_dir:
+        description: "Dossier de l'application web (ex. studio ou apps/kg-coran)"
+        required: true
+        type: string
+        default: "studio"
+
+permissions:
+  contents: read
+
+jobs:
+  build-web:
+    name: "Build Web / PWA — # Kele-GN #"
+    runs-on: ubuntu-latest
+    env:
+      APP_DIR: ${{ inputs.app_dir }}
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: "Préparer le bundle Web"
+        run: |
+          test -d "$APP_DIR" || { echo "::error::Dossier introuvable : $APP_DIR"; exit 1; }
+          mkdir -p "$GITHUB_WORKSPACE/dist-web"
+          if [ -f "$APP_DIR/package.json" ]; then
+            cd "$APP_DIR"
+            npm install --no-audit --no-fund
+            npm run build
+            if [ -d dist ]; then cp -r dist/* "$GITHUB_WORKSPACE/dist-web/";
+            elif [ -d build ]; then cp -r build/* "$GITHUB_WORKSPACE/dist-web/";
+            elif [ -d out ]; then cp -r out/* "$GITHUB_WORKSPACE/dist-web/";
+            else cp -r ./* "$GITHUB_WORKSPACE/dist-web/"; fi
+          else
+            cp -r "$APP_DIR"/* "$GITHUB_WORKSPACE/dist-web/"
+          fi
+          SLUG=$(echo "$APP_DIR" | sed 's|.*/||; s|[^a-zA-Z0-9._-]|-|g')
+          echo "ARTIFACT_NAME=${SLUG}-web-dist" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          path: dist-web/*
+          retention-days: 30
