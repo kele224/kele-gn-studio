@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#06141f">
+  <meta name="description" content="Kg-Parle — Apprendre l'arabe aux francophones via API : traducteur FR↔AR, alphabet, voyelles, audio TTS, carnet SRS et jeux. # Kele-GN #">
+  <meta name="author" content="# Kele-GN #">
+  <title>Kg-Parle — # Kele-GN #</title>
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+</head>
+<body data-app="kg-parle">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menuOpenBtn" class="icon-btn" type="button" aria-label="Ouvrir le menu">☰</button>
+      <div class="brand-wrap">
+        <h1 class="brand-title">Kg-Parle</h1>
+        <p id="headerSubtitle" class="brand-sub">Accueil</p>
+      </div>
+    </div>
+    <span class="sig-pill"># Kele-GN #</span>
+  </header>
+
+  <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
+  <aside id="drawer" class="drawer" aria-label="Navigation Kg-Parle">
+    <div class="drawer-header">
+      <div class="drawer-brand">
+        <img src="icon.png" alt="Kg-Parle">
+        <div><div class="brand-title" style="font-size:21px;">Kg-Parle</div><div style="font-size:11px;color:var(--text-muted);">com.kelegn.kgparle</div></div>
+      </div>
+      <button id="menuCloseBtn" class="icon-btn" type="button" aria-label="Fermer le menu">✕</button>
+    </div>
+    <nav class="drawer-nav" id="drawerNav">
+      <div class="nav-group-label">Apprendre l'arabe</div>
+      <button class="nav-item active" data-view="home" type="button"><span class="nav-ico">🏠</span>Accueil</button>
+      <button class="nav-item" data-view="translate" type="button"><span class="nav-ico">🔄</span>Traducteur FR ↔ AR (API)</button>
+      <button class="nav-item" data-view="alphabet" type="button"><span class="nav-ico">أ</span>Alphabet &amp; Formes contextuelles</button>
+      <button class="nav-item" data-view="harakat" type="button"><span class="nav-ico">◌َ</span>Voyelles (Harakat) &amp; Lecture</button>
+      <button class="nav-item" data-view="notebook" type="button"><span class="nav-ico">🗂️</span>Mon Carnet SRS</button>
+
+      <div class="nav-group-label">Pratique &amp; Jeux</div>
+      <button class="nav-item" data-view="games" type="button"><span class="nav-ico">🎮</span>Jeux Auditifs, Visuels &amp; Mentaux</button>
+      <button class="nav-item" data-view="voice" type="button"><span class="nav-ico">🎙️</span>Atelier Prononciation</button>
+
+      <div class="nav-group-label">Application</div>
+      <button class="nav-item" data-view="security" type="button"><span class="nav-ico">🔒</span>Verrouillage &amp; Sécurité</button>
+      <button class="nav-item" data-view="settings" type="button"><span class="nav-ico">⚙️</span>Paramètres</button>
+    </nav>
+    <div class="drawer-footer"><span>Signature interne</span><strong style="color:var(--gold-light);"># Kele-GN #</strong></div>
+  </aside>
+
+  <main class="app-main">
+    <section id="view-home" class="view">
+      <div class="card card-gold hero-home">
+        <img src="icon.png" alt="Kg-Parle" class="hero-icon">
+        <div class="hero-ornament">تَعَلَّمِ الْعَرَبِيَّةَ</div>
+        <h2 class="hero-appname">Kg-Parle</h2>
+        <p class="hero-tagline">L'arabe facile pour les francophones : traducteur API en direct, alphabet interactif, voyelles, prononciation vocale et jeux progressifs.</p>
+        <div class="grid-3" style="max-width:440px;margin:0 auto 14px;">
+          <div class="stat-box"><div class="stat-val" id="homeSavedCount">0</div><div class="stat-lbl">Cartes SRS</div></div>
+          <div class="stat-box"><div class="stat-val" id="homeScore">0</div><div class="stat-lbl">Points</div></div>
+          <div class="stat-box"><div class="stat-val" id="homeLetterCount">28</div><div class="stat-lbl">Lettres</div></div>
+        </div>
+        <div class="home-actions">
+          <button id="homeStartBtn" class="btn btn-gold" type="button">🔄 Traduire &amp; apprendre</button>
+          <button id="homeOpenMenuBtn" class="btn" type="button">☰ Tous les modules</button>
+        </div>
+      </div>
+      <div class="app-footer"><strong>Kg-Parle</strong> • Famille Kg • Signature <strong># Kele-GN #</strong></div>
+    </section>
+
+    <!-- TRADUCTEUR FR ↔ AR EN DIRECT VIA API -->
+    <section id="view-translate" class="view hidden">
+      <div class="section-head"><div><h2 class="section-title">Traducteur FR ↔ AR</h2><p class="section-desc">API en direct avec cache hors-ligne et sauvegarde SRS</p></div></div>
+      <div class="card card-gold">
+        <div class="row-wrap" style="margin-bottom:10px;">
+          <button id="dirFrArBtn" class="pill active" type="button">Français → Arabe</button>
+          <button id="dirArFrBtn" class="pill" type="button">Arabe → Français</button>
+        </div>
+        <div class="field"><label for="trInput">Texte à traduire</label><textarea id="trInput" class="textarea" placeholder="Saisissez un mot ou une phrase..."></textarea></div>
+        <div class="row-wrap">
+          <button id="trGoBtn" class="btn btn-primary" type="button">Traduire via API</button>
+          <button id="trSpeakBtn" class="btn btn-sm" type="button">🔊 Normal</button>
+          <button id="trSlowBtn" class="btn btn-sm" type="button">🐢 Lent (0.6×)</button>
+          <button id="trSaveBtn" class="btn btn-gold btn-sm" type="button">+ Carnet SRS</button>
+        </div>
+        <div id="trOutput" class="register-quran" style="margin-top:12px;min-height:60px;">—</div>
+      </div>
+    </section>
+
+    <!-- ALPHABET & FORMES CONTEXTUELLES -->
+    <section id="view-alphabet" class="view hidden">
+      <div class="section-head"><div><h2 class="section-title">Alphabet Arabe</h2><p class="section-desc">Généré depuis Unicode • formes isolée, initiale, médiane, finale</p></div></div>
+      <div id="alphaGrid" class="grid-3"></div>
+      <div id="alphaDetail" class="card card-gold hidden" style="margin-top:12px;"></div>
+    </section>
+
+    <!-- VOYELLES (HARAKAT) -->
+    <section id="view-harakat" class="view hidden">
+      <div class="section-head"><div><h2 class="section-title">Voyelles (Harakat)</h2><p class="section-desc">Combinez n'importe quelle lettre avec les voyelles brèves &amp; longues</p></div></div>
+      <div class="card">
+        <div class="field"><label for="harLetterSelect">Choisir une lettre</label><select id="harLetterSelect" class="select"></select></div>
+        <div id="harCombos" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- CARNET SRS PERSONNEL -->
+    <section id="view-notebook" class="view hidden">
+      <div class="section-head"><div><h2 class="section-title">Mon Carnet SRS</h2><p class="section-desc">Toutes vos traductions sauvegardées pour réviser hors-ligne</p></div></div>
+      <div id="notebookList" style="display:grid;gap:8px;"></div>
+    </section>
+
+    <!-- JEUX AUDITIFS, VISUELS & MENTAUX -->
+    <section id="view-games" class="view hidden">
+      <div class="section-head"><div><h2 class="section-title">Jeux Français → Arabe</h2><p class="section-desc">4 défis auditifs, visuels &amp; mentaux</p></div><span class="badge badge-ok" id="pgScoreBadge">0 pts</span></div>
+      <div class="card">
+        <div class="row-wrap" id="pgTabs">
+          <button class="pill active" data-pg="ear_letter" type="button">🎧 Écoute la lettre</button>
+          <button class="pill" data-pg="form_match" type="button">👁️ Formes de lettre</button>
+          <button class="pill" data-pg="srs_quiz" type="button">🧠 Quiz Carnet FR↔AR</button>
+          <button class="pill" data-pg="spell_puzzle" type="button">🧠 Puzzle de syllabes</button>
+        </div>
+      </div>
+      <div class="card card-gold">
+        <div id="pgTag" class="badge tag-audio" style="margin-bottom:10px;">Auditif</div>
+        <div id="pgBody"></div>
+        <div id="pgFeedback" style="margin-top:12px;text-align:center;font-weight:600;"></div>
+        <div style="text-align:center;margin-top:12px;"><button id="pgNextBtn" class="btn btn-gold btn-sm" type="button">Manche suivante →</button></div>
+      </div>
+    </section>
+
+    <!-- ATELIER PRONONCIATION VOCALE -->
+    <section id="view-voice" class="view hidden">
+      <div class="section-head"><div><h2 class="section-title">Atelier Prononciation</h2><p class="section-desc">Parlez en arabe et vérifiez la reconnaissance vocale</p></div></div>
+      <div class="card card-gold">
+        <div class="field"><label for="voiceTarget">Texte arabe à prononcer</label><input id="voiceTarget" class="input" dir="rtl" type="text" style="font-family:var(--font-ar);font-size:24px;"></div>
+        <div class="row-wrap">
+          <button id="voiceListenBtn" class="btn btn-primary" type="button">🎙️ Parler en arabe</button>
+          <button id="voiceModelBtn" class="btn btn-sm" type="button">🔊 Modèle audio</button>
+        </div>
+        <div id="voiceResult" class="info-box">Appuyez sur <strong>Parler en arabe</strong> pour tester votre prononciation via la reconnaissance vocale du téléphone.</div>
+      </div>
+    </section>
+
+    <!-- SÉCURITÉ -->
+    <section id="view-security" class="view hidden">
+      <div class="section-head"><div><h2 class="section-title">Verrouillage &amp; Sécurité</h2><p class="section-desc">Empreinte digitale, mot de passe &amp; code unique KGP</p></div></div>
+      <div class="card card-gold">
+        <div class="card-title"><span>État</span><span class="badge" id="secStatusBadge">Désactivé</span></div>
+        <div class="field"><label for="secModeSelect">Méthode</label>
+          <select id="secModeSelect" class="select"><option value="pin">Mot de passe</option><option value="biometric">Empreinte digitale + mot de passe</option></select>
+        </div>
+        <div class="field"><label for="secPinInput">Mot de passe (min. 4 caractères)</label><input id="secPinInput" class="input" type="password"></div>
+        <div id="bioDiagLabel" class="info-box" style="margin:0 0 10px;">Vérification biométrique...</div>
+        <div class="row-wrap">
+          <button id="secEnableBtn" class="btn btn-primary" type="button">🔒 Activer</button>
+          <button id="secTestBioBtn" class="btn btn-gold btn-sm" type="button">Tester empreinte</button>
+          <button id="secLockNowBtn" class="btn btn-sm hidden" type="button">Verrouiller</button>
+          <button id="secDisableBtn" class="btn btn-danger btn-sm hidden" type="button">Désactiver</button>
+        </div>
+        <div class="alert-box">Un <strong>code de réinitialisation unique propre à Kg-Parle</strong> est généré et affiché <strong>une seule fois</strong>.</div>
+      </div>
+    </section>
+
+    <!-- PARAMÈTRES -->
+    <section id="view-settings" class="view hidden">
+      <div class="section-head"><div><h2 class="section-title">Paramètres</h2><p class="section-desc">Thèmes &amp; identité</p></div></div>
+      <div class="card">
+        <div class="row-wrap" style="justify-content:space-between;margin-bottom:10px;">
+          <div class="row-wrap"><button class="btn btn-sm" data-font-minus type="button">A−</button><button class="btn btn-sm" data-font-plus type="button">A+</button></div>
+          <div class="row-wrap">
+            <button class="pill active" data-theme-opt="emerald" type="button">Océan</button>
+            <button class="pill" data-theme-opt="night" type="button">Nuit</button>
+            <button class="pill" data-theme-opt="sepia" type="button">Sépia</button>
+          </div>
+        </div>
+        <p style="font-size:13px;color:var(--text-muted);margin:0;">• Application : <strong>Kg-Parle</strong><br>• ID Android : <code>com.kelegn.kgparle</code><br>• Signature : <strong style="color:var(--gold-light);"># Kele-GN #</strong></p>
+      </div>
+    </section>
+  </main>
+
+  <div id="lockOverlay" class="fullscreen-overlay hidden">
+    <img src="icon.png" alt="Kg-Parle" style="width:72px;height:72px;border-radius:16px;margin-bottom:10px;">
+    <h2 class="hero-appname" style="font-size:34px;">Kg-Parle</h2>
+    <div class="card" style="width:100%;max-width:340px;text-align:left;">
+      <div class="field"><label for="unlockPinInput">Mot de passe</label><input id="unlockPinInput" class="input" type="password"></div>
+      <button id="unlockBtn" class="btn btn-primary btn-block" type="button">Déverrouiller</button>
+      <button id="unlockBioBtn" class="btn btn-gold btn-block hidden" style="margin-top:8px;" type="button">Empreinte digitale</button>
+      <button id="forgotPinBtn" class="btn btn-sm btn-block" style="margin-top:8px;" type="button">Mot de passe oublié ?</button>
+      <div id="resetRecoveryBox" class="hidden" style="margin-top:10px;">
+        <div class="field"><label for="unlockResetCodeInput">Code unique (KGP-XXXX-XXXX-XXXX)</label><input id="unlockResetCodeInput" class="input" type="text"></div>
+        <button id="confirmRecoveryBtn" class="btn btn-gold btn-sm btn-block" type="button">Réinitialiser</button>
+      </div>
+      <div id="unlockError" style="color:#fca5a5;font-size:12px;margin-top:8px;text-align:center;"></div>
+    </div>
+  </div>
+
+  <div id="resetCodeModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 style="margin:0 0 6px;font-family:var(--font-serif);font-size:24px;color:var(--gold-light);">Code unique — Kg-Parle</h3>
+      <div class="alert-box"><strong>ALERTE :</strong> Affiché <strong>une seule fois</strong>. Notez-le immédiatement !</div>
+      <div id="resetCodeValue" class="reset-code-display">KGP-XXXX-XXXX-XXXX</div>
+      <button id="copyResetCodeBtn" class="btn btn-sm btn-block" type="button">📋 Copier le code</button>
+      <label style="display:flex;gap:8px;align-items:center;font-size:12px;margin:12px 0;cursor:pointer;"><input id="confirmResetCodeCheck" type="checkbox"><span>J'ai noté ce code unique.</span></label>
+      <button id="closeResetCodeModalBtn" class="btn btn-gold btn-block" type="button" disabled>Fermer</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="quran-core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

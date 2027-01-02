@@ -1,0 +1,22 @@
+{
+  "name": "Kg-Réveil",
+  "appId": "com.kelegn.kgreveil",
+  "signature": "# Kele-GN #",
+  "plugins": [
+    { "package": "@capacitor/app" },
+    { "package": "@capacitor/device" },
+    { "package": "@capacitor/network" },
+    { "package": "@capacitor/haptics" },
+    { "package": "@capacitor/preferences" },
+    { "package": "@capacitor/filesystem" },
+    { "package": "@capacitor/local-notifications" },
+    { "package": "@capacitor/geolocation" },
+    { "package": "@capacitor/status-bar" },
+    { "package": "@capacitor/splash-screen" },
+    { "package": "@capacitor/share" },
+    { "package": "@capacitor-community/keep-awake" },
+    { "package": "@capacitor-community/native-audio" },
+    { "package": "@capacitor-community/volume-buttons" },
+    { "package": "@capgo/capacitor-native-biometric" }
+  ]
+}

@@ -130,14 +130,16 @@ jobs:
               "android.permission.INTERNET",
               "android.permission.ACCESS_NETWORK_STATE",
               "android.permission.VIBRATE",
+              "android.permission.MODIFY_AUDIO_SETTINGS",
+              "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
           }
           mapping = {
               "@capacitor/camera": ["android.permission.CAMERA", "android.permission.READ_MEDIA_IMAGES"],
               "@capacitor-mlkit/barcode-scanning": ["android.permission.CAMERA"],
               "@capacitor/geolocation": ["android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"],
-              "@capacitor/local-notifications": ["android.permission.POST_NOTIFICATIONS", "android.permission.SCHEDULE_EXACT_ALARM", "android.permission.RECEIVE_BOOT_COMPLETED", "android.permission.WAKE_LOCK"],
+              "@capacitor/local-notifications": ["android.permission.POST_NOTIFICATIONS", "android.permission.SCHEDULE_EXACT_ALARM", "android.permission.USE_EXACT_ALARM", "android.permission.USE_FULL_SCREEN_INTENT", "android.permission.RECEIVE_BOOT_COMPLETED", "android.permission.WAKE_LOCK"],
               "@capacitor/push-notifications": ["android.permission.POST_NOTIFICATIONS"],
-              "@capgo/capacitor-native-biometric": ["android.permission.USE_BIOMETRIC"],
+              "@capgo/capacitor-native-biometric": ["android.permission.USE_BIOMETRIC", "android.permission.USE_FINGERPRINT"],
               "@capacitor-community/keep-awake": ["android.permission.WAKE_LOCK"],
               "@capacitor-community/contacts": ["android.permission.READ_CONTACTS"],
               "@capacitor-community/native-audio": ["android.permission.FOREGROUND_SERVICE", "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"],
@@ -151,7 +153,14 @@ jobs:
           to_add = [f'    <uses-permission android:name="{p}" />' for p in sorted(perms) if f'android:name="{p}"' not in xml]
           if to_add:
               xml = xml.replace("</manifest>", "\n" + "\n".join(to_add) + "\n</manifest>")
-              open(path, "w", encoding="utf-8").write(xml)
+          # Permettre à l'alarme d'allumer et s'afficher sur l'écran verrouillé
+          if "android:showWhenLocked" not in xml and 'android:name=".MainActivity"' in xml:
+              xml = xml.replace(
+                  'android:name=".MainActivity"',
+                  'android:name=".MainActivity"\n            android:showWhenLocked="true"\n            android:turnScreenOn="true"',
+                  1,
+              )
+          open(path, "w", encoding="utf-8").write(xml)
           print(f"Permissions Android injectées : {len(to_add)}")
           PY
           fi

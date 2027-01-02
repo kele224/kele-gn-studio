@@ -162,8 +162,10 @@
           <select id="secModeSelect" class="select"><option value="pin">Mot de passe / Code</option><option value="biometric">Empreinte digitale + mot de passe</option></select>
         </div>
         <div class="field"><label for="secPinInput">Mot de passe (min. 4 caractères)</label><input id="secPinInput" class="input" type="password" placeholder="••••"></div>
+        <div id="bioDiagLabel" class="info-box" style="margin:0 0 10px;">Vérification biométrique...</div>
         <div class="row-wrap">
           <button id="secEnableBtn" class="btn btn-primary" type="button">🔒 Activer</button>
+          <button id="secTestBioBtn" class="btn btn-gold btn-sm" type="button">Tester empreinte</button>
           <button id="secLockNowBtn" class="btn btn-sm hidden" type="button">Verrouiller</button>
           <button id="secDisableBtn" class="btn btn-danger btn-sm hidden" type="button">Désactiver</button>
         </div>

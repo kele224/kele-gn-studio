@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#051610">
+  <meta name="description" content="Suite Kg — 5 applications communautaires 100 % API et hors-ligne créées avec Kele-GN Studio. # Kele-GN #">
+  <link rel="icon" type="image/png" href="./apps/kg-lecture/icon.png">
+  <title>Suite Kg — # Kele-GN #</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#051610; --surface:#0b241b; --border:rgba(212,175,55,0.24); --text:#f3f7f4; --muted:#9fb7ab; --gold:#d4af37; --gold-l:#f4de91; --emerald:#18b57d; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Plus Jakarta Sans",system-ui,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding:28px 16px 48px; }
+    .wrap { max-width:960px; margin:0 auto; }
+    header { text-align:center; margin-bottom:28px; }
+    h1 { margin:0 0 6px; font-family:"Cormorant Garamond",Georgia,serif; font-size:44px; color:var(--gold-l); }
+    p.sub { margin:0 auto; color:var(--muted); max-width:560px; font-size:14.5px; line-height:1.5; }
+    .sig { display:inline-block; margin-bottom:10px; font-size:11px; font-weight:700; color:var(--gold-l); border:1px solid var(--border); padding:4px 12px; border-radius:99px; background:rgba(212,175,55,0.08); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(275px,1fr)); gap:14px; }
+    .card { display:flex; flex-direction:column; gap:10px; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:18px; text-decoration:none; color:var(--text); transition:border-color 0.16s ease, transform 0.16s ease; }
+    .card:hover { border-color:var(--gold-l); transform:translateY(-2px); }
+    .top { display:flex; align-items:center; gap:12px; }
+    .top img { width:56px; height:56px; border-radius:14px; object-fit:cover; border:1px solid var(--border); flex-shrink:0; }
+    .name { font-family:"Cormorant Garamond",Georgia,serif; font-size:25px; font-weight:700; color:var(--gold-l); line-height:1.05; }
+    .id { font-size:11px; color:var(--muted); font-family:ui-monospace,monospace; }
+    .desc { font-size:13px; color:var(--muted); line-height:1.5; flex:1; }
+    .cta { display:inline-flex; justify-content:center; align-items:center; padding:9px 14px; border-radius:10px; font-size:13px; font-weight:700; background:var(--emerald); color:#031c13; }
+    .footer { text-align:center; margin-top:28px; font-size:12px; color:var(--muted); }
+    .footer a { color:var(--gold-l); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="sig"># Kele-GN #</span>
+      <h1>Suite Kg — 5 Applications</h1>
+      <p class="sub">100 % pilotées par APIs publiques gratuites avec cache hors-ligne IndexedDB, téléchargement audio des sourates et empreinte biométrique hybride.</p>
+    </header>
+    <div class="grid">
+      <a class="card" href="./apps/kg-lecture/">
+        <div class="top"><img src="./apps/kg-lecture/icon.png" alt="Kg-Lecture"><div><div class="name">Kg-Lecture</div><div class="id">com.kelegn.kglecture</div></div></div>
+        <div class="desc">Coran complet (114 sourates API), audio Tajwid arrière-plan, téléchargement hors-ligne, suivi vocal, prières AlAdhan, Qibla, Azkar API et jeux auditifs/visuels/mentaux.</div>
+        <span class="cta">Ouvrir Kg-Lecture →</span>
+      </a>
+      <a class="card" href="./apps/kg-memo/">
+        <div class="top"><img src="./apps/kg-memo/icon.png" alt="Kg-Mémo"><div><div class="name">Kg-Mémo</div><div class="id">com.kelegn.kgmemo</div></div></div>
+        <div class="desc">Méthode 20 min/page, 30 Juz, quiz par intervalle sans répétition, Dictée Audio API (Levenshtein + SRS), Radar Mutashabihat, Puzzle/Flash/Vrai-Faux et journal.</div>
+        <span class="cta">Ouvrir Kg-Mémo →</span>
+      </a>
+      <a class="card" href="./apps/kg-arabe/">
+        <div class="top"><img src="./apps/kg-arabe/icon.png" alt="Kg-Arabe"><div><div class="name">Kg-Arabe</div><div class="id">com.kelegn.kgarabe</div></div></div>
+        <div class="desc">Lexique coranique mot-à-mot API (Quran.com), audio par mot, traduction FR à la demande, comparateur Uthmani vs sans voyelles et jeux progressifs.</div>
+        <span class="cta">Ouvrir Kg-Arabe →</span>
+      </a>
+      <a class="card" href="./apps/kg-parle/">
+        <div class="top"><img src="./apps/kg-parle/icon.png" alt="Kg-Parle"><div><div class="name">Kg-Parle</div><div class="id">com.kelegn.kgparle</div></div></div>
+        <div class="desc">Apprendre l'arabe aux francophones : traducteur FR↔AR API, alphabet Unicode &amp; formes contextuelles, voyelles, carnet SRS, reconnaissance vocale et jeux.</div>
+        <span class="cta">Ouvrir Kg-Parle →</span>
+      </a>
+      <a class="card" href="./apps/kg-reveil/">
+        <div class="top"><img src="./apps/kg-reveil/icon.png" alt="Kg-Réveil"><div><div class="name">Kg-Réveil</div><div class="id">com.kelegn.kgreveil</div></div></div>
+        <div class="desc">Alarmes Sommeil/Réveil avec Azkar &amp; chapelet tactile obligatoire, volume boost 250%, audios du téléphone (IndexedDB), sourates hors-ligne, Hadiths AR+FR API et Salawat.</div>
+        <span class="cta">Ouvrir Kg-Réveil →</span>
+      </a>
+      <a class="card" href="./studio/">
+        <div class="top"><div style="width:56px;height:56px;border-radius:14px;background:#0a2f24;border:1px solid var(--border);display:grid;place-items:center;font-size:24px;">⚡</div><div><div class="name">Kele-GN Studio</div><div class="id">kele224/kele-gn-studio</div></div></div>
+        <div class="desc">Atelier de création, édition et compilation Android (Capacitor 6, Flutter, Kotlin, Python, React Native, Web/PWA, Desktop).</div>
+        <span class="cta" style="background:var(--gold);color:#1a1202;">Ouvrir le Studio →</span>
+      </a>
+    </div>
+    <div class="footer">Dépôt officiel : <a href="https://github.com/kele224/kele-gn-studio">kele224/kele-gn-studio</a> • Signature <strong># Kele-GN #</strong></div>
+  </div>
+</body>
+</html>

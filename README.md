@@ -34,9 +34,11 @@ kele224/kele-gn-studio/
 │       ├── build-python.yml         ← Compilation APK Android (Python / Kivy Buildozer)
 │       └── ci-validate.yml          ← Validation automatique JSON, YAML, JS & signature
 └── apps/
-    ├── kg-lecture/                  ← Kg-Lecture (Coran 114 sourates, Tajwid, audio, Qibla, Azkar, Chapelet, jeux)
-    ├── kg-memo/                     ← Kg-Mémo (20 min/page, 30 Juz, Dictée API, Mutashabihat, Puzzle, Flash, Journal)
-    ├── kg-arabe/                    ← Kg-Arabe (Dictionnaire, racines, arabe coranique↔moderne, 6 jeux, Uthmani API)
+    ├── kg-lecture/                  ← Kg-Lecture (100 % API Coran, audio hors-ligne, prières AlAdhan, Qibla, Azkar, jeux)
+    ├── kg-memo/                     ← Kg-Mémo (100 % API, 20 min/page, 30 Juz, Dictée API, Mutashabihat, Journal)
+    ├── kg-arabe/                    ← Kg-Arabe (100 % API Quran.com mot-à-mot, Uthmani vs sans voyelles, jeux)
+    ├── kg-parle/                    ← Kg-Parle (Apprendre l'arabe aux francophones : traducteur FR↔AR API, alphabet, SRS, voix)
+    ├── kg-reveil/                   ← Kg-Réveil (Alarmes sommeil/réveil chapelet obligatoire, volume max 250%, Hadiths AR+FR API, Salawat)
     ├── kg-coran/                    ← Application exemple historique incluse
     └── <autre-application>/         ← Une nouvelle app = un nouveau dossier
 ```

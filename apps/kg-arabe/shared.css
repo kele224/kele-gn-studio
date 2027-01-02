@@ -81,6 +81,28 @@ body[data-app="kg-arabe"] {
 body[data-app="kg-arabe"][data-theme="sepia"] { --bg: #f1e7d3; --surface: #faf4e6; --accent: #9a6e14; }
 body[data-app="kg-arabe"][data-theme="night"] { --bg: #060a14; --surface: #0d1526; --accent: #e6c667; }
 
+body[data-app="kg-parle"] {
+  --bg: #06141f;
+  --bg-deep: #030b12;
+  --surface: #0b2234;
+  --surface-2: #113048;
+  --accent: #38a3d1;
+  --accent-deep: #1b6e94;
+}
+body[data-app="kg-parle"][data-theme="sepia"] { --bg: #ece7dc; --surface: #f7f3ea; --accent: #1b6e94; }
+body[data-app="kg-parle"][data-theme="night"] { --bg: #060a14; --surface: #0d1526; --accent: #38bdf8; }
+
+body[data-app="kg-reveil"] {
+  --bg: #140b10;
+  --bg-deep: #0c0609;
+  --surface: #22131a;
+  --surface-2: #2f1b25;
+  --accent: #e09f3e;
+  --accent-deep: #a46f1c;
+}
+body[data-app="kg-reveil"][data-theme="sepia"] { --bg: #f1e6d8; --surface: #faf2e8; --accent: #9a5b14; }
+body[data-app="kg-reveil"][data-theme="night"] { --bg: #060a14; --surface: #0d1526; --accent: #e09f3e; }
+
 * { box-sizing: border-box; }
 html, body {
   margin: 0;

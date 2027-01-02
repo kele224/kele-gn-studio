@@ -1,0 +1,19 @@
+{
+  "name": "Kg-Parle",
+  "appId": "com.kelegn.kgparle",
+  "signature": "# Kele-GN #",
+  "plugins": [
+    { "package": "@capacitor/app" },
+    { "package": "@capacitor/device" },
+    { "package": "@capacitor/network" },
+    { "package": "@capacitor/haptics" },
+    { "package": "@capacitor/preferences" },
+    { "package": "@capacitor/filesystem" },
+    { "package": "@capacitor/status-bar" },
+    { "package": "@capacitor/splash-screen" },
+    { "package": "@capacitor/share" },
+    { "package": "@capacitor-community/text-to-speech" },
+    { "package": "@capacitor-community/speech-recognition" },
+    { "package": "@capgo/capacitor-native-biometric" }
+  ]
+}

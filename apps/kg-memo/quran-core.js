@@ -1,131 +1,94 @@
 /* =====================================================================
-   KGCore — Noyau partagé des 3 applications Kg (# Kele-GN #)
-   - 114 sourates / 6 236 versets exacts + sourates intégrées hors-ligne
-   - API AlQuran Cloud + CDN audio Tajwid + cache local TTL
-   - Normalisation arabe, distance de Levenshtein, similarité Mutashabihat
-   - Planificateur SRS (répétition espacée)
-   - Sécurité biométrie NativeBiometric + code de réinitialisation UNIQUE
-   - Pont natif Capacitor 6 avec repli Web sans erreur
+   KGCore v3.0 — Noyau 100 % API, IndexedDB, Audio Hors-ligne,
+   Biométrie Hybride (NativeBiometric APK + WebAuthn PWA),
+   Amplificateur Volume Max & Notifications Android (# Kele-GN #)
+   ZERO mot, ZERO verset, ZERO hadith et ZERO azkar en dur dans le code.
    ===================================================================== */
 (function (global) {
   "use strict";
 
   const APP_SIGNATURE = "# Kele-GN #";
+  const AUDIO_CACHE = "kg-offline-audio-v1";
+  const DB_NAME = "kg-suite-db-v1";
 
-  const SURAHS = [
-    [1,"Al-Fatiha","الفاتحة","M",7],[2,"Al-Baqara","البقرة","D",286],[3,"Al-Imran","آل عمران","D",200],[4,"An-Nisa","النساء","D",176],
-    [5,"Al-Ma'ida","المائدة","D",120],[6,"Al-An'am","الأنعام","M",165],[7,"Al-A'raf","الأعراف","M",206],[8,"Al-Anfal","الأنفال","D",75],
-    [9,"At-Tawba","التوبة","D",129],[10,"Yunus","يونس","M",109],[11,"Hud","هود","M",123],[12,"Yusuf","يوسف","M",111],
-    [13,"Ar-Ra'd","الرعد","D",43],[14,"Ibrahim","إبراهيم","M",52],[15,"Al-Hijr","الحجر","M",99],[16,"An-Nahl","النحل","M",128],
-    [17,"Al-Isra","الإسراء","M",111],[18,"Al-Kahf","الكهف","M",110],[19,"Maryam","مريم","M",98],[20,"Ta-Ha","طه","M",135],
-    [21,"Al-Anbiya","الأنبياء","M",112],[22,"Al-Hajj","الحج","D",78],[23,"Al-Mu'minun","المؤمنون","M",118],[24,"An-Nur","النور","D",64],
-    [25,"Al-Furqan","الفرقان","M",77],[26,"Ash-Shu'ara","الشعراء","M",227],[27,"An-Naml","النمل","M",93],[28,"Al-Qasas","القصص","M",88],
-    [29,"Al-Ankabut","العنكبوت","M",69],[30,"Ar-Rum","الروم","M",60],[31,"Luqman","لقمان","M",34],[32,"As-Sajda","السجدة","M",30],
-    [33,"Al-Ahzab","الأحزاب","D",73],[34,"Saba","سبأ","M",54],[35,"Fatir","فاطر","M",45],[36,"Ya-Sin","يس","M",83],
-    [37,"As-Saffat","الصافات","M",182],[38,"Sad","ص","M",88],[39,"Az-Zumar","الزمر","M",75],[40,"Ghafir","غافر","M",85],
-    [41,"Fussilat","فصلت","M",54],[42,"Ash-Shura","الشورى","M",53],[43,"Az-Zukhruf","الزخرف","M",89],[44,"Ad-Dukhan","الدخان","M",59],
-    [45,"Al-Jathiya","الجاثية","M",37],[46,"Al-Ahqaf","الأحقاف","M",35],[47,"Muhammad","محمد","D",38],[48,"Al-Fath","الفتح","D",29],
-    [49,"Al-Hujurat","الحجرات","D",18],[50,"Qaf","ق","M",45],[51,"Adh-Dhariyat","الذاريات","M",60],[52,"At-Tur","الطور","M",49],
-    [53,"An-Najm","النجم","M",62],[54,"Al-Qamar","القمر","M",55],[55,"Ar-Rahman","الرحمن","D",78],[56,"Al-Waqi'a","الواقعة","M",96],
-    [57,"Al-Hadid","الحديد","D",29],[58,"Al-Mujadila","المجادلة","D",22],[59,"Al-Hashr","الحشر","D",24],[60,"Al-Mumtahana","الممتحنة","D",13],
-    [61,"As-Saff","الصف","D",14],[62,"Al-Jumu'a","الجمعة","D",11],[63,"Al-Munafiqun","المنافقون","D",11],[64,"At-Taghabun","التغابن","D",18],
-    [65,"At-Talaq","الطلاق","D",12],[66,"At-Tahrim","التحريم","D",12],[67,"Al-Mulk","الملك","M",30],[68,"Al-Qalam","القلم","M",52],
-    [69,"Al-Haqqa","الحاقة","M",52],[70,"Al-Ma'arij","المعارج","M",44],[71,"Nuh","نوح","M",28],[72,"Al-Jinn","الجن","M",28],
-    [73,"Al-Muzzammil","المزمل","M",20],[74,"Al-Muddathir","المدثر","M",56],[75,"Al-Qiyama","القيامة","M",40],[76,"Al-Insan","الإنسان","D",31],
-    [77,"Al-Mursalat","المرسلات","M",50],[78,"An-Naba","النبأ","M",40],[79,"An-Nazi'at","النازعات","M",46],[80,"Abasa","عبس","M",42],
-    [81,"At-Takwir","التكوير","M",29],[82,"Al-Infitar","الانفطار","M",19],[83,"Al-Mutaffifin","المطففين","M",36],[84,"Al-Inshiqaq","الانشقاق","M",25],
-    [85,"Al-Buruj","البروج","M",22],[86,"At-Tariq","الطارق","M",17],[87,"Al-A'la","الأعلى","M",19],[88,"Al-Ghashiya","الغاشية","M",26],
-    [89,"Al-Fajr","الفجر","M",30],[90,"Al-Balad","البلد","M",20],[91,"Ash-Shams","الشمس","M",15],[92,"Al-Layl","الليل","M",21],
-    [93,"Ad-Duha","الضحى","M",11],[94,"Ash-Sharh","الشرح","M",8],[95,"At-Tin","التين","M",8],[96,"Al-Alaq","العلق","M",19],
-    [97,"Al-Qadr","القدر","M",5],[98,"Al-Bayyina","البينة","D",8],[99,"Az-Zalzala","الزلزلة","D",8],[100,"Al-Adiyat","العاديات","M",11],
-    [101,"Al-Qari'a","القارعة","M",11],[102,"At-Takathur","التكاثر","M",8],[103,"Al-Asr","العصر","M",3],[104,"Al-Humaza","الهمزة","M",9],
-    [105,"Al-Fil","الفيل","M",5],[106,"Quraysh","قريش","M",4],[107,"Al-Ma'un","الماعون","M",7],[108,"Al-Kawthar","الكوثر","M",3],
-    [109,"Al-Kafirun","الكافرون","M",6],[110,"An-Nasr","النصر","D",3],[111,"Al-Masad","المسد","M",5],[112,"Al-Ikhlas","الإخلاص","M",4],
-    [113,"Al-Falaq","الفلق","M",5],[114,"An-Nas","الناس","M",6]
-  ].map((s) => ({
-    number: s[0], name: s[1], arabic: s[2],
-    revelation: s[3] === "M" ? "Mecquoise" : "Médinoise",
-    ayahs: s[4]
-  }));
-
-  const RECITERS = [
-    { id: "ar.alafasy", name: "Mishary Rashid Alafasy (Murattal)", kbps: 128 },
-    { id: "ar.husary", name: "Mahmoud Khalil Al-Husary (Tajwid)", kbps: 128 },
-    { id: "ar.minshawi", name: "Muhammad Siddiq Al-Minshawi", kbps: 128 },
-    { id: "ar.minshawimujawwad", name: "Al-Minshawi (Mujawwad — Tajwid)", kbps: 64 },
-    { id: "ar.sudais", name: "Abdur-Rahman As-Sudais", kbps: 192 },
-    { id: "ar.shuraim", name: "Saud Al-Shuraim", kbps: 128 },
-    { id: "ar.abdulbasit", name: "Abdul Basit (Murattal)", kbps: 192 },
-    { id: "ar.abdulbasitmujawwad", name: "Abdul Basit (Mujawwad — Tajwid)", kbps: 192 },
-    { id: "ar.hudhaify", name: "Ali Al-Hudhaify", kbps: 128 },
-    { id: "ar.ajamy", name: "Ahmed ibn Ali Al-Ajamy", kbps: 128 }
-  ];
-
-  /* Corpus pré-embarqué pour fonctionnement 100 % hors-ligne immédiat */
-  const BUILTIN_SURAHS = {
-    1: [
-      ["بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", "Au nom d'Allah, le Tout Miséricordieux, le Très Miséricordieux."],
-      ["الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ", "Louange à Allah, Seigneur de l'univers."],
-      ["الرَّحْمَٰنِ الرَّحِيمِ", "Le Tout Miséricordieux, le Très Miséricordieux,"],
-      ["مَالِكِ يَوْمِ الدِّينِ", "Maître du Jour de la rétribution."],
-      ["إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", "C'est Toi seul que nous adorons, et c'est Toi seul dont nous implorons secours."],
-      ["اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ", "Guide-nous dans le droit chemin,"],
-      ["صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ", "le chemin de ceux que Tu as comblés de faveurs, non pas de ceux qui ont encouru Ta colère, ni des égarés."]
-    ],
-    103: [
-      ["وَالْعَصْرِ", "Par le Temps !"],
-      ["إِنَّ الْإِنسَانَ لَفِي خُسْرٍ", "L'homme est certes en perdition,"],
-      ["إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ", "sauf ceux qui croient et accomplissent les bonnes œuvres, s'enjoignent la vérité et l'endurance."]
-    ],
-    108: [
-      ["إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ", "Nous t'avons certes accordé l'Abondance (Al-Kawthar)."],
-      ["فَصَلِّ لِرَبِّكَ وَانْحَرْ", "Accomplis la Salat pour ton Seigneur et sacrifie."],
-      ["إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ", "Celui qui te hait sera certes sans postérité."]
-    ],
-    109: [
-      ["قُلْ يَا أَيُّهَا الْكَافِرُونَ", "Dis : Ô vous les infidèles !"],
-      ["لَا أَعْبُدُ مَا تَعْبُدُونَ", "Je n'adore pas ce que vous adorez,"],
-      ["وَلَا أَنتُمْ عَابِدُونَ مَا أَعْبُدُ", "et vous n'êtes pas adorateurs de ce que j'adore."],
-      ["وَلَا أَنَا عَابِدٌ مَّا عَبَدتُّمْ", "Je ne suis pas adorateur de ce que vous adorez,"],
-      ["وَلَا أَنتُمْ عَابِدُونَ مَا أَعْبُدُ", "et vous n'êtes pas adorateurs de ce que j'adore."],
-      ["لَكُمْ دِينُكُمْ وَلِيَ دِينِ", "À vous votre religion, et à moi ma religion."]
-    ],
-    110: [
-      ["إِذَا جَاءَ نَصْرُ اللَّهِ وَالْفَتْحُ", "Lorsque vient le secours d'Allah ainsi que la victoire,"],
-      ["وَرَأَيْتَ النَّاسَ يَدْخُلُونَ فِي دِينِ اللَّهِ أَفْوَاجًا", "et que tu vois les gens entrer en foule dans la religion d'Allah,"],
-      ["فَسَبِّحْ بِحَمْدِ رَبِّكَ وَاسْتَغْفِرْهُ ۚ إِنَّهُ كَانَ تَوَّابًا", "célèbre la gloire de ton Seigneur et implore Son pardon."]
-    ],
-    111: [
-      ["تَبَّتْ يَدَا أَبِي لَهَبٍ وَتَبَّ", "Que périssent les deux mains d'Abu Lahab et que lui-même périsse."],
-      ["مَا أَغْنَىٰ عَنْهُ مَالُهُ وَمَا كَسَبَ", "Sa fortune ne lui sert à rien, ni ce qu'il a acquis."],
-      ["سَيَصْلَىٰ نَارًا ذَاتَ لَهَبٍ", "Il sera brûlé dans un Feu plein de flammes,"],
-      ["وَامْرَأَتُهُ حَمَّالَةَ الْحَطَبِ", "de même que sa femme, la porteuse de bois,"],
-      ["فِي جِيدِهَا حَبْلٌ مِّن مَّسَدٍ", "à son cou, une corde de fibres."]
-    ],
-    112: [
-      ["قُلْ هُوَ اللَّهُ أَحَدٌ", "Dis : Il est Allah, Unique."],
-      ["اللَّهُ الصَّمَدُ", "Allah, Le Seul à être imploré."],
-      ["لَمْ يَلِدْ وَلَمْ يُولَدْ", "Il n'a jamais engendré, n'a pas été engendré non plus."],
-      ["وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ", "Et nul n'est égal à Lui."]
-    ],
-    113: [
-      ["قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ", "Dis : Je cherche protection auprès du Seigneur de l'aube naissante,"],
-      ["مِن شَرِّ مَا خَلَقَ", "contre le mal des êtres qu'Il a créés,"],
-      ["وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ", "contre le mal de l'obscurité quand elle s'approfondit,"],
-      ["وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ", "contre le mal de celles qui soufflent sur les nœuds,"],
-      ["وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ", "et contre le mal de l'envieux quand il envie."]
-    ],
-    114: [
-      ["قُلْ أَعُوذُ بِرَبِّ النَّاسِ", "Dis : Je cherche protection auprès du Seigneur des hommes,"],
-      ["مَلِكِ النَّاسِ", "Le Souverain des hommes,"],
-      ["إِلَٰهِ النَّاسِ", "Dieu des hommes,"],
-      ["مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ", "contre le mal du mauvais conseiller, furtif,"],
-      ["الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ", "qui souffle le mal dans les poitrines des hommes,"],
-      ["مِنَ الْجِنَّةِ وَالنَّاسِ", "qu'il soit un djinn ou un être humain."]
-    ]
+  const API = {
+    surahList: "https://api.alquran.cloud/v1/surah",
+    chaptersFr: "https://api.quran.com/api/v4/chapters?language=fr",
+    surahEditions: (n) => `https://api.alquran.cloud/v1/surah/${n}/editions/quran-uthmani,fr.hamidullah`,
+    wordByWord: (n) => `https://api.quran.com/api/v4/verses/by_chapter/${n}?language=fr&words=true&word_fields=text_uthmani,transliteration,translation`,
+    reciters: "https://api.alquran.cloud/v1/edition/format/audio",
+    surahAudio: (kbps, id, num) => `https://cdn.islamic.network/quran/audio-surah/${kbps}/${id}/${num}.mp3`,
+    ayahAudio: (kbps, id, gNum) => `https://cdn.islamic.network/quran/audio/${kbps}/${id}/${gNum}.mp3`,
+    wbwAudio: (rel) => `https://audio.qurancdn.com/${rel}`,
+    hadithEditions: "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions.json",
+    hadith: (lang, col) => `https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${lang}-${col}.min.json`,
+    adhkar: "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/adhkar.json",
+    prayers: (lat, lon, method = 3) => `https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=${method}`,
+    translate: (q, sl, tl) => `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(q)}`
   };
 
-  /* Stockage sécurisé (aucune erreur en iframe sandboxée) */
+  /* ---------------- IndexedDB persistant (données + fichiers audio téléphone) ---------------- */
+  let _dbPromise = null;
+  function openDB() {
+    if (_dbPromise) return _dbPromise;
+    _dbPromise = new Promise((resolve, reject) => {
+      if (!global.indexedDB) return reject(new Error("IndexedDB indisponible"));
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv");
+        if (!db.objectStoreNames.contains("audio_blobs")) db.createObjectStore("audio_blobs");
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    return _dbPromise;
+  }
+
+  const db = {
+    async get(key, storeName = "kv") {
+      try {
+        const d = await openDB();
+        return new Promise((res, rej) => {
+          const tx = d.transaction(storeName, "readonly").objectStore(storeName).get(key);
+          tx.onsuccess = () => res(tx.result === undefined ? null : tx.result);
+          tx.onerror = () => rej(tx.error);
+        });
+      } catch (_) { return null; }
+    },
+    async set(key, value, storeName = "kv") {
+      try {
+        const d = await openDB();
+        return new Promise((res, rej) => {
+          const tx = d.transaction(storeName, "readwrite").objectStore(storeName).put(value, key);
+          tx.onsuccess = () => res(true);
+          tx.onerror = () => rej(tx.error);
+        });
+      } catch (_) { return false; }
+    },
+    async del(key, storeName = "kv") {
+      try {
+        const d = await openDB();
+        return new Promise((res) => {
+          const tx = d.transaction(storeName, "readwrite").objectStore(storeName).delete(key);
+          tx.onsuccess = () => res(true);
+          tx.onerror = () => res(false);
+        });
+      } catch (_) { return false; }
+    },
+    async keys(storeName = "kv") {
+      try {
+        const d = await openDB();
+        return new Promise((res) => {
+          const tx = d.transaction(storeName, "readonly").objectStore(storeName).getAllKeys();
+          tx.onsuccess = () => res(tx.result || []);
+          tx.onerror = () => res([]);
+        });
+      } catch (_) { return []; }
+    }
+  };
+
+  /* Stockage léger synchrone (réglages, scores, favoris) */
   function createStorage(prefix) {
     const mem = new Map();
     const k = (key) => `${prefix}_${key}`;
@@ -149,28 +112,206 @@
     };
   }
 
-  /* Normalisation arabe pour scoring (sans altérer l'affichage canonique) */
+  /* ---------------- Fetch JSON avec cache IndexedDB automatique ---------------- */
+  async function fetchCachedJson(cacheKey, url, { force = false, ttlMs = 0 } = {}) {
+    if (!force) {
+      const cached = await db.get(cacheKey);
+      if (cached && (!ttlMs || Date.now() - (cached.ts || 0) < ttlMs)) {
+        return { data: cached.data, fromCache: true };
+      }
+    }
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      await db.set(cacheKey, { ts: Date.now(), data });
+      return { data, fromCache: false };
+    } catch (err) {
+      const fallback = await db.get(cacheKey);
+      if (fallback) return { data: fallback.data, fromCache: true, stale: true };
+      throw err;
+    }
+  }
+
+  /* ---------------- Couche 100 % API ---------------- */
+  async function loadSurahList(force = false) {
+    const { data } = await fetchCachedJson("api_surah_list", API.surahList, { force, ttlMs: 30 * 86400000 });
+    const raw = (data && data.data) || [];
+    return raw.map((s) => ({
+      number: s.number,
+      name: s.englishName,
+      arabic: s.name,
+      revelation: s.revelationType === "Meccan" ? "Mecquoise" : "Médinoise",
+      ayahs: s.numberOfAyahs
+    }));
+  }
+
+  async function loadSurah(num, force = false) {
+    const { data, fromCache } = await fetchCachedJson(`api_surah_${num}`, API.surahEditions(num), { force });
+    const ar = data.data[0].ayahs;
+    const fr = data.data[1].ayahs;
+    const verses = ar.map((a, i) => ({
+      num: a.numberInSurah,
+      globalNum: a.number,
+      ar: a.text,
+      fr: fr[i] ? fr[i].text : ""
+    }));
+    // Enregistrer dans la liste des sourates disponibles hors-ligne
+    const idx = (await db.get("offline_surah_index")) || [];
+    if (!idx.includes(Number(num))) { idx.push(Number(num)); idx.sort((a, b) => a - b); await db.set("offline_surah_index", idx); }
+    return { verses, meta: data.data[0], fromCache };
+  }
+
+  async function getOfflineSurahIndex() {
+    return (await db.get("offline_surah_index")) || [];
+  }
+
+  async function loadWordsBySurah(num, force = false) {
+    const { data } = await fetchCachedJson(`api_wbw_${num}`, API.wordByWord(num), { force });
+    const out = [];
+    for (const v of (data.verses || [])) {
+      for (const w of (v.words || [])) {
+        if (w.char_type_name !== "word") continue;
+        out.push({
+          verseKey: v.verse_key,
+          surah: Number(num),
+          text: w.text_uthmani || w.text,
+          bare: stripTashkil(w.text_uthmani || w.text),
+          tr: w.transliteration ? w.transliteration.text : "",
+          en: w.translation ? w.translation.text : "",
+          audioUrl: w.audio_url ? API.wbwAudio(w.audio_url) : ""
+        });
+      }
+    }
+    return out;
+  }
+
+  async function loadReciters(force = false) {
+    const { data } = await fetchCachedJson("api_reciters", API.reciters, { force, ttlMs: 30 * 86400000 });
+    const raw = ((data && data.data) || []).filter((e) => e.language === "ar" && e.type === "versebyverse");
+    const seen = new Set();
+    const unique = [];
+    for (const e of raw) {
+      const name = e.englishName || e.name;
+      const key = `${name}`.toLowerCase();
+      if (seen.has(key) || seen.has(e.identifier)) continue;
+      seen.add(key); seen.add(e.identifier);
+      unique.push({ id: e.identifier, name, kbps: 128 });
+    }
+    return unique;
+  }
+
+  async function loadHadithCollections(force = false) {
+    const { data } = await fetchCachedJson("api_hadith_editions", API.hadithEditions, { force, ttlMs: 30 * 86400000 });
+    return Object.entries(data || {})
+      .filter(([, v]) => (v.collection || []).some((e) => e.language === "French") && (v.collection || []).some((e) => e.language === "Arabic"))
+      .map(([key, v]) => ({ key, name: v.name || key }));
+  }
+
+  async function loadHadiths(collection = "nawawi", force = false) {
+    const [frRes, arRes] = await Promise.all([
+      fetchCachedJson(`api_hadith_fra_${collection}`, API.hadith("fra", collection), { force, ttlMs: 30 * 86400000 }),
+      fetchCachedJson(`api_hadith_ara_${collection}`, API.hadith("ara", collection), { force, ttlMs: 30 * 86400000 })
+    ]);
+    const arMap = new Map();
+    for (const h of (arRes.data.hadiths || [])) arMap.set(h.hadithnumber, h.text || "");
+    const list = (frRes.data.hadiths || []).map((h) => ({
+      num: h.hadithnumber,
+      fr: h.text || "",
+      ar: arMap.get(h.hadithnumber) || "",
+      collection
+    }));
+    return { list, meta: frRes.data.metadata || {} };
+  }
+
+  async function loadAdhkar(force = false) {
+    const { data } = await fetchCachedJson("api_adhkar_all", API.adhkar, { force, ttlMs: 30 * 86400000 });
+    return Array.isArray(data) ? data : [];
+  }
+
+  async function translateText(text, sl = "fr", tl = "ar") {
+    const clean = String(text || "").trim();
+    if (!clean) return "";
+    const key = `tr_${sl}_${tl}_${clean}`;
+    const cached = await db.get(key);
+    if (cached) return cached;
+    try {
+      const res = await fetch(API.translate(clean, sl, tl));
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      const out = (json && json[0] ? json[0].map((part) => part[0]).join("") : "") || "";
+      if (out) await db.set(key, out);
+      return out;
+    } catch (_) {
+      throw new Error("Traduction API indisponible (hors-ligne ou limite atteinte).");
+    }
+  }
+
+  async function loadPrayers(lat, lon, method = 3) {
+    const dayKey = new Date().toISOString().slice(0, 10);
+    const { data } = await fetchCachedJson(`api_prayers_${dayKey}_${lat.toFixed(2)}_${lon.toFixed(2)}`, API.prayers(lat, lon, method), { ttlMs: 8 * 3600000 });
+    return data.data;
+  }
+
+  /* ---------------- Téléchargement Audio Hors-Ligne (Cache API) ---------------- */
+  async function downloadSurahAudioOffline(surahNum, reciterId = "ar.alafasy", kbps = 128, onProgress) {
+    const url = API.surahAudio(kbps, reciterId, surahNum);
+    if (!("caches" in global)) throw new Error("Cache API non supportée.");
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const total = Number(res.headers.get("content-length")) || 0;
+    const reader = res.body && res.body.getReader ? res.body.getReader() : null;
+    let blob;
+    if (reader && total) {
+      const chunks = [];
+      let received = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        received += value.length;
+        if (onProgress) onProgress(Math.min(99, Math.round((received / total) * 100)));
+      }
+      blob = new Blob(chunks, { type: "audio/mpeg" });
+    } else {
+      blob = await res.blob();
+    }
+    const cache = await caches.open(AUDIO_CACHE);
+    await cache.put(url, new Response(blob, { headers: { "Content-Type": "audio/mpeg" } }));
+    const idx = (await db.get("offline_audio_index")) || [];
+    const entry = `${reciterId}:${surahNum}`;
+    if (!idx.includes(entry)) { idx.push(entry); await db.set("offline_audio_index", idx); }
+    if (onProgress) onProgress(100);
+    return url;
+  }
+
+  async function getOfflineAudioIndex() {
+    return (await db.get("offline_audio_index")) || [];
+  }
+
+  async function getPlayableAudioUrl(url) {
+    if ("caches" in global) {
+      try {
+        const cache = await caches.open(AUDIO_CACHE);
+        const hit = await cache.match(url);
+        if (hit) {
+          const b = await hit.blob();
+          return URL.createObjectURL(b);
+        }
+      } catch (_) {}
+    }
+    return url;
+  }
+
+  /* ---------------- Normalisation arabe, Levenshtein & SRS ---------------- */
   function stripTashkil(text) {
-    return String(text || "")
-      .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
-      .replace(/\u0640/g, "");
+    return String(text || "").replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, "").replace(/\u0640/g, "");
   }
-
-  function normalizeArabic(text, strictTashkil = false) {
+  function normalizeArabic(text, strict = false) {
     let s = String(text || "").trim();
-    if (!strictTashkil) s = stripTashkil(s);
-    return s
-      .replace(/[أإآٱ]/g, "ا")
-      .replace(/ى/g, "ي")
-      .replace(/ة/g, "ه")
-      .replace(/ؤ/g, "و")
-      .replace(/ئ/g, "ي")
-      .replace(/[^\u0600-\u06FF\s]/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
+    if (!strict) s = stripTashkil(s);
+    return s.replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/[^\u0600-\u06FF\s]/g, "").replace(/\s+/g, " ").trim();
   }
-
-  /* Distance de Levenshtein & similarité normalisée [0..1] */
   function levenshtein(a, b) {
     const m = a.length, n = b.length;
     if (!m) return n;
@@ -178,97 +319,59 @@
     const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
     for (let i = 0; i <= m; i++) dp[i][0] = i;
     for (let j = 0; j <= n; j++) dp[0][j] = j;
-    for (let i = 1; i <= m; i++) {
-      for (let j = 1; j <= n; j++) {
-        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-        dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
-      }
+    for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
     }
     return dp[m][n];
   }
-
   function textSimilarity(a, b) {
-    const na = normalizeArabic(a);
-    const nb = normalizeArabic(b);
+    const na = normalizeArabic(a), nb = normalizeArabic(b);
     if (!na && !nb) return 1;
     if (!na || !nb) return 0;
-    const maxLen = Math.max(na.length, nb.length);
-    return Math.max(0, 1 - levenshtein(na, nb) / maxLen);
+    return Math.max(0, 1 - levenshtein(na, nb) / Math.max(na.length, nb.length));
   }
-
-  /* Planificateur SRS simplifié (SM-2) */
   function nextSrs(entry, quality) {
     const cur = entry || { ease: 2.5, intervalDays: 1, reps: 0, misses: 0 };
-    if (quality < 3) {
-      return { ease: Math.max(1.3, +(cur.ease - 0.2).toFixed(2)), intervalDays: 1, reps: 0, misses: (cur.misses || 0) + 1, nextAt: Date.now() + 86400000 };
-    }
+    if (quality < 3) return { ease: Math.max(1.3, +(cur.ease - 0.2).toFixed(2)), intervalDays: 1, reps: 0, misses: (cur.misses || 0) + 1, nextAt: Date.now() + 86400000 };
     const reps = (cur.reps || 0) + 1;
     const intervalDays = reps === 1 ? 1 : reps === 2 ? 3 : Math.round((cur.intervalDays || 1) * cur.ease);
-    const ease = Math.max(1.3, +(cur.ease + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02))).toFixed(2));
-    return { ease, intervalDays, reps, misses: cur.misses || 0, nextAt: Date.now() + intervalDays * 86400000 };
+    return { ease: Math.max(1.3, +(cur.ease + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02))).toFixed(2)), intervalDays, reps, misses: cur.misses || 0, nextAt: Date.now() + intervalDays * 86400000 };
   }
 
-  /* API Coran & Audio */
-  function getGlobalAyah(surahNum, ayahNum) {
-    let g = 0;
-    for (let i = 0; i < surahNum - 1; i++) g += SURAHS[i].ayahs;
-    return g + ayahNum;
-  }
-
-  function getSurahAudioUrl(num, reciterId) {
-    const rec = RECITERS.find((r) => r.id === reciterId) || RECITERS[0];
-    return `https://cdn.islamic.network/quran/audio-surah/${rec.kbps}/${rec.id}/${num}.mp3`;
-  }
-
-  function getAyahAudioUrl(surahNum, ayahNum, reciterId) {
-    const rec = RECITERS.find((r) => r.id === reciterId) || RECITERS[0];
-    return `https://cdn.islamic.network/quran/audio/${rec.kbps}/${rec.id}/${getGlobalAyah(surahNum, ayahNum)}.mp3`;
-  }
-
-  async function fetchSurah(num, store, forceNet = false) {
-    const cacheMap = store.get("offline_surahs", {});
-    if (!forceNet && cacheMap[num]) return cacheMap[num];
-    if (!forceNet && BUILTIN_SURAHS[num]) return BUILTIN_SURAHS[num];
+  /* ---------------- Audio Boost Engine (GainNode 100% → 250% + Limiter) ---------------- */
+  let _boostCtx = null, _boostGain = null, _boostNodes = new WeakMap();
+  function attachVolumeBoost(audioEl, boostPct = 100) {
     try {
-      const res = await fetch(`https://api.alquran.cloud/v1/surah/${num}/editions/quran-uthmani,fr.hamidullah`);
-      if (!res.ok) throw new Error("API error");
-      const json = await res.json();
-      const ar = json.data[0].ayahs;
-      const fr = json.data[1].ayahs;
-      const verses = ar.map((a, i) => [a.text, fr[i] ? fr[i].text : ""]);
-      cacheMap[num] = verses;
-      store.set("offline_surahs", cacheMap);
-      return verses;
-    } catch (e) {
-      if (cacheMap[num]) return cacheMap[num];
-      if (BUILTIN_SURAHS[num]) return BUILTIN_SURAHS[num];
-      throw e;
+      if (!_boostCtx) _boostCtx = new (global.AudioContext || global.webkitAudioContext)();
+      if (_boostCtx.state === "suspended") _boostCtx.resume().catch(() => {});
+      let pair = _boostNodes.get(audioEl);
+      if (!pair) {
+        const src = _boostCtx.createMediaElementSource(audioEl);
+        const gain = _boostCtx.createGain();
+        const comp = _boostCtx.createDynamicsCompressor();
+        comp.threshold.value = -3; comp.knee.value = 12; comp.ratio.value = 12;
+        src.connect(gain); gain.connect(comp); comp.connect(_boostCtx.destination);
+        pair = { gain, comp };
+        _boostNodes.set(audioEl, pair);
+      }
+      _boostGain = pair.gain;
+      pair.gain.gain.value = Math.max(0, Math.min(3, boostPct / 100));
+      audioEl.volume = 1;
+      return true;
+    } catch (_) {
+      audioEl.volume = Math.min(1, boostPct / 100);
+      return false;
     }
   }
 
-  /* Utilitaires UI */
-  function escapeHtml(s) {
-    return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  }
-
-  function makeToaster(elId) {
-    let t = null;
-    return (msg) => {
-      const el = document.getElementById(elId);
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.remove("hidden");
-      clearTimeout(t);
-      t = setTimeout(() => el.classList.add("hidden"), 2500);
-    };
-  }
-
-  /* Pont natif Capacitor 6 */
+  /* ---------------- Pont natif Capacitor 6 & Notifications ---------------- */
   function capPlugin(name) {
     try {
       const c = global.Capacitor;
-      return c && c.Plugins && c.Plugins[name] ? c.Plugins[name] : null;
-    } catch (_) { return null; }
+      if (c && c.Plugins && c.Plugins[name]) return c.Plugins[name];
+      if (c && c[name]) return c[name];
+    } catch (_) {}
+    return null;
   }
 
   function haptic(level = "light") {
@@ -277,16 +380,69 @@
       H.impact({ style: level === "heavy" ? "HEAVY" : level === "medium" ? "MEDIUM" : "LIGHT" }).catch(() => {});
       return;
     }
-    if (navigator.vibrate) navigator.vibrate(level === "heavy" ? 45 : level === "medium" ? 24 : 14);
+    if (navigator.vibrate) navigator.vibrate(level === "heavy" ? 50 : level === "medium" ? 26 : 14);
   }
 
-  function scheduleNativeAlarm(id, title, body, atDate, repeats = false) {
+  async function ensureNotificationPermission() {
+    const LN = capPlugin("LocalNotifications");
+    if (LN && typeof LN.requestPermissions === "function") {
+      try {
+        const res = await LN.requestPermissions();
+        if (typeof LN.createChannel === "function") {
+          await LN.createChannel({
+            id: "kg-alarms-max",
+            name: "Alarmes & Rappels Kg (Priorité Maximale)",
+            description: "Alarmes Sommeil/Réveil avec Azkar et rappels de prière",
+            importance: 5,
+            visibility: 1,
+            vibration: true,
+            lights: true
+          }).catch(() => {});
+        }
+        return res.display === "granted";
+      } catch (_) {}
+    }
+    if ("Notification" in global) {
+      if (Notification.permission === "granted") return true;
+      if (Notification.permission !== "denied") {
+        const p = await Notification.requestPermission();
+        return p === "granted";
+      }
+    }
+    return false;
+  }
+
+  async function sendImmediateNotification(title, body) {
+    const LN = capPlugin("LocalNotifications");
+    if (LN && typeof LN.schedule === "function") {
+      await LN.schedule({
+        notifications: [{ id: Math.floor(Date.now() % 2e9), title, body, channelId: "kg-alarms-max", schedule: { at: new Date(Date.now() + 500), allowWhileIdle: true } }]
+      }).catch(() => {});
+      return true;
+    }
+    if ("Notification" in global && Notification.permission === "granted") {
+      if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+        const reg = await navigator.serviceWorker.ready.catch(() => null);
+        if (reg && reg.showNotification) {
+          reg.showNotification(title, { body, icon: "./icon.png", badge: "./icon.png", vibrate: [300, 150, 300], requireInteraction: true, tag: "kg-alert" });
+          return true;
+        }
+      }
+      new Notification(title, { body, icon: "./icon.png" });
+      return true;
+    }
+    return false;
+  }
+
+  function scheduleNativeAlarm(id, title, body, atDate, repeats = false, extra = {}) {
     const LN = capPlugin("LocalNotifications");
     if (!LN || typeof LN.schedule !== "function") return;
     const schedule = repeats
       ? { on: { hour: atDate.getHours(), minute: atDate.getMinutes() }, allowWhileIdle: true }
       : { at: atDate, allowWhileIdle: true };
-    LN.schedule({ notifications: [{ id: Number(id) || Math.floor(Math.random() * 1e6), title, body, schedule }] }).catch(() => {});
+    LN.schedule({
+      notifications: [{ id: Number(id) || Math.floor(Math.random() * 1e6), title, body, channelId: "kg-alarms-max", schedule, extra }]
+    }).catch(() => {});
   }
 
   function cancelNativeAlarm(id) {
@@ -295,25 +451,110 @@
     LN.cancel({ notifications: [{ id: Number(id) }] }).catch(() => {});
   }
 
+  async function keepScreenAwake(enabled = true) {
+    const KA = capPlugin("KeepAwake");
+    if (KA) {
+      try { if (enabled) await KA.keepAwake(); else await KA.allowSleep(); return true; } catch (_) {}
+    }
+    if ("wakeLock" in navigator && enabled) {
+      try { await navigator.wakeLock.request("screen"); return true; } catch (_) {}
+    }
+    return false;
+  }
+
   function initCapacitor() {
     const Splash = capPlugin("SplashScreen");
     if (Splash && typeof Splash.hide === "function") Splash.hide().catch(() => {});
-    const LN = capPlugin("LocalNotifications");
-    if (LN && typeof LN.requestPermissions === "function") LN.requestPermissions().catch(() => {});
+    ensureNotificationPermission().catch(() => {});
   }
 
-  /* Sécurité & Verrouillage (code de réinitialisation UNIQUE par application) */
+  /* ---------------- Biométrie Hybride v3 (NativeBiometric APK + WebAuthn PWA) ---------------- */
+  async function detectBiometricCapability() {
+    const NativeBio = capPlugin("NativeBiometric");
+    if (NativeBio && typeof NativeBio.verifyIdentity === "function") {
+      try {
+        const av = await NativeBio.isAvailable();
+        if (av && av.isAvailable) return { type: "native", label: "APK NativeBiometric (Empreinte active ✓)", plugin: NativeBio };
+        return { type: "none", label: "NativeBiometric détecté mais aucune empreinte enregistrée sur l'appareil." };
+      } catch (e) {
+        return { type: "none", label: `Erreur NativeBiometric : ${e && e.message ? e.message : "indisponible"}` };
+      }
+    }
+    if (global.PublicKeyCredential && typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === "function" && global.isSecureContext) {
+      try {
+        const ok = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+        if (ok) return { type: "webauthn", label: "WebAuthn Navigateur (Empreinte / Biométrie locale ✓)" };
+      } catch (_) {}
+    }
+    return { type: "none", label: global.isSecureContext ? "Capteur biométrique indisponible sur cet appareil (code PIN actif)." : "Contexte non HTTPS : ouvrez en HTTPS ou APK Android pour l'empreinte." };
+  }
+
+  function bufToB64(buf) { return btoa(String.fromCharCode(...new Uint8Array(buf))); }
+  function b64ToBuf(str) { return Uint8Array.from(atob(str), (c) => c.charCodeAt(0)); }
+
+  async function registerWebAuthn(appName, store) {
+    const challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
+    const userId = new Uint8Array(16); crypto.getRandomValues(userId);
+    const cred = await navigator.credentials.create({
+      publicKey: {
+        challenge,
+        rp: { name: appName },
+        user: { id: userId, name: `${appName.toLowerCase()}@kelegn`, displayName: appName },
+        pubKeyCredParams: [{ alg: -7, type: "public-key" }, { alg: -257, type: "public-key" }],
+        authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+        timeout: 60000
+      }
+    });
+    if (cred && cred.rawId) {
+      store.set("webauthn_cred_id", bufToB64(cred.rawId));
+      return true;
+    }
+    return false;
+  }
+
+  async function verifyWebAuthn(store) {
+    const credId = store.get("webauthn_cred_id", null);
+    if (!credId) throw new Error("Aucune empreinte enregistrée — cliquez sur Tester/Enregistrer.");
+    const challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
+    await navigator.credentials.get({
+      publicKey: {
+        challenge,
+        allowCredentials: [{ id: b64ToBuf(credId), type: "public-key" }],
+        userVerification: "required",
+        timeout: 60000
+      }
+    });
+    return true;
+  }
+
+  async function verifyBiometricNow({ store, appName }) {
+    const cap = await detectBiometricCapability();
+    if (cap.type === "native") {
+      await cap.plugin.verifyIdentity({
+        reason: `Déverrouiller ${appName}`,
+        title: "Empreinte digitale",
+        subtitle: APP_SIGNATURE,
+        description: "Confirmez votre identité pour accéder à l'application",
+        useFallback: true,
+        maxAttempts: 5
+      });
+      return { ok: true, mode: "native" };
+    }
+    if (cap.type === "webauthn") {
+      if (!store.get("webauthn_cred_id")) await registerWebAuthn(appName, store);
+      else await verifyWebAuthn(store);
+      return { ok: true, mode: "webauthn" };
+    }
+    throw new Error(cap.label);
+  }
+
   async function sha256(text) {
     if (global.crypto && crypto.subtle) {
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
       return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
     }
-    // Fallback simple si WebCrypto indisponible
     let h = 2166136261;
-    for (let i = 0; i < text.length; i++) {
-      h ^= text.charCodeAt(i);
-      h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
-    }
+    for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24); }
     return ("00000000" + (h >>> 0).toString(16)).slice(-8);
   }
 
@@ -329,6 +570,14 @@
     let cfg = store.get("security", { enabled: false, mode: "pin", pinHash: "", resetHash: "" });
     const $ = (id) => document.getElementById(id);
 
+    async function refreshDiag() {
+      const diag = $("bioDiagLabel");
+      if (!diag) return;
+      const cap = await detectBiometricCapability();
+      diag.textContent = cap.label;
+      diag.style.color = cap.type === "none" ? "var(--warn)" : "var(--ok)";
+    }
+
     function syncUI() {
       if (!$("secStatusBadge")) return;
       $("secStatusBadge").textContent = cfg.enabled ? "Activé" : "Désactivé";
@@ -336,18 +585,24 @@
       $("secLockNowBtn").classList.toggle("hidden", !cfg.enabled);
       $("secDisableBtn").classList.toggle("hidden", !cfg.enabled);
       $("unlockBioBtn").classList.toggle("hidden", !(cfg.enabled && cfg.mode === "biometric"));
+      refreshDiag();
     }
 
     $("secEnableBtn").addEventListener("click", async () => {
       const pin = $("secPinInput").value.trim();
       if (pin.length < 4) return toast("Mot de passe : minimum 4 caractères.");
+      const mode = $("secModeSelect").value;
+      if (mode === "biometric") {
+        const cap = await detectBiometricCapability();
+        if (cap.type === "webauthn") {
+          try { await registerWebAuthn(appName, store); toast("Empreinte WebAuthn enregistrée ✓"); }
+          catch (e) { toast(`Empreinte non enregistrée (${e.message}) — code PIN actif.`); }
+        } else if (cap.type === "none") {
+          toast(cap.label);
+        }
+      }
       const resetCode = generateUniqueResetCode(codePrefix);
-      cfg = {
-        enabled: true,
-        mode: $("secModeSelect").value,
-        pinHash: await sha256(pin),
-        resetHash: await sha256(resetCode)
-      };
+      cfg = { enabled: true, mode, pinHash: await sha256(pin), resetHash: await sha256(resetCode) };
       store.set("security", cfg);
       $("secPinInput").value = "";
       syncUI();
@@ -357,12 +612,21 @@
       $("resetCodeModal").classList.remove("hidden");
     });
 
-    $("confirmResetCodeCheck").addEventListener("change", (e) => {
-      $("closeResetCodeModalBtn").disabled = !e.target.checked;
-    });
+    const testBtn = $("secTestBioBtn");
+    if (testBtn) {
+      testBtn.addEventListener("click", async () => {
+        try {
+          const r = await verifyBiometricNow({ store, appName });
+          toast(`Empreinte vérifiée avec succès (${r.mode}) ✓`);
+        } catch (e) {
+          toast(`Échec empreinte : ${e.message || "annulé"}`);
+        }
+      });
+    }
+
+    $("confirmResetCodeCheck").addEventListener("change", (e) => { $("closeResetCodeModalBtn").disabled = !e.target.checked; });
     $("copyResetCodeBtn").addEventListener("click", () => {
-      const c = $("resetCodeValue").textContent;
-      if (navigator.clipboard) navigator.clipboard.writeText(c).catch(() => {});
+      if (navigator.clipboard) navigator.clipboard.writeText($("resetCodeValue").textContent).catch(() => {});
       toast("Code unique copié ✓");
     });
     $("closeResetCodeModalBtn").addEventListener("click", () => {
@@ -373,55 +637,28 @@
     $("secLockNowBtn").addEventListener("click", () => $("lockOverlay").classList.remove("hidden"));
     $("secDisableBtn").addEventListener("click", () => {
       cfg = { enabled: false, mode: "pin", pinHash: "", resetHash: "" };
-      store.set("security", cfg);
-      syncUI();
-      toast("Verrouillage désactivé.");
+      store.set("security", cfg); syncUI(); toast("Verrouillage désactivé.");
     });
     $("unlockBtn").addEventListener("click", async () => {
       if ((await sha256($("unlockPinInput").value.trim())) === cfg.pinHash) {
-        $("lockOverlay").classList.add("hidden");
-        $("unlockPinInput").value = "";
-        $("unlockError").textContent = "";
-      } else {
-        $("unlockError").textContent = "Mot de passe incorrect.";
-      }
+        $("lockOverlay").classList.add("hidden"); $("unlockPinInput").value = ""; $("unlockError").textContent = "";
+      } else $("unlockError").textContent = "Mot de passe incorrect.";
     });
-    $("forgotPinBtn").addEventListener("click", () => {
-      $("resetRecoveryBox").classList.toggle("hidden");
-      $("unlockError").textContent = "";
-    });
+    $("forgotPinBtn").addEventListener("click", () => { $("resetRecoveryBox").classList.toggle("hidden"); $("unlockError").textContent = ""; });
     $("confirmRecoveryBtn").addEventListener("click", async () => {
       const code = $("unlockResetCodeInput").value.trim().toUpperCase();
       if ((await sha256(code)) === cfg.resetHash) {
-        cfg.enabled = false;
-        store.set("security", cfg);
-        $("lockOverlay").classList.add("hidden");
-        $("resetRecoveryBox").classList.add("hidden");
-        $("unlockResetCodeInput").value = "";
-        syncUI();
-        toast("Accès réinitialisé via votre code unique ✓");
-      } else {
-        $("unlockError").textContent = "Code de réinitialisation invalide.";
-      }
+        cfg.enabled = false; store.set("security", cfg);
+        $("lockOverlay").classList.add("hidden"); $("resetRecoveryBox").classList.add("hidden");
+        $("unlockResetCodeInput").value = ""; syncUI(); toast("Accès réinitialisé ✓");
+      } else $("unlockError").textContent = "Code unique invalide.";
     });
     $("unlockBioBtn").addEventListener("click", async () => {
-      const Bio = capPlugin("NativeBiometric");
-      if (!Bio || typeof Bio.verifyIdentity !== "function") {
-        $("unlockError").textContent = "Empreinte native disponible dans l'APK Android (NativeBiometric). Utilisez votre mot de passe ici.";
-        return;
-      }
       try {
-        const av = await Bio.isAvailable();
-        if (!av || !av.isAvailable) {
-          $("unlockError").textContent = "Aucune empreinte configurée sur l'appareil.";
-          return;
-        }
-        await Bio.verifyIdentity({ reason: `Déverrouiller ${appName}`, title: "Biométrie", subtitle: APP_SIGNATURE });
-        $("lockOverlay").classList.add("hidden");
-        $("unlockPinInput").value = "";
-        $("unlockError").textContent = "";
-      } catch (_) {
-        $("unlockError").textContent = "Authentification biométrique annulée ou échouée.";
+        await verifyBiometricNow({ store, appName });
+        $("lockOverlay").classList.add("hidden"); $("unlockPinInput").value = ""; $("unlockError").textContent = "";
+      } catch (e) {
+        $("unlockError").textContent = e.message || "Empreinte non reconnue.";
       }
     });
 
@@ -429,7 +666,19 @@
     if (cfg.enabled) $("lockOverlay").classList.remove("hidden");
   }
 
-  /* Confort de lecture : thème & taille arabe */
+  /* ---------------- UI Helpers ---------------- */
+  function escapeHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function makeToaster(elId) {
+    let t = null;
+    return (msg) => {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.textContent = msg; el.classList.remove("hidden");
+      clearTimeout(t); t = setTimeout(() => el.classList.add("hidden"), 2700);
+    };
+  }
   function mountComfort(store, toast) {
     let size = Math.min(44, Math.max(18, Number(store.get("ar_size", 27)) || 27));
     let theme = store.get("theme", "emerald");
@@ -438,19 +687,11 @@
       document.body.dataset.theme = theme;
       document.querySelectorAll("[data-theme-opt]").forEach((b) => b.classList.toggle("active", b.dataset.themeOpt === theme));
     }
-    document.querySelectorAll("[data-font-minus]").forEach((b) => b.addEventListener("click", () => {
-      size = Math.max(18, size - 2); store.set("ar_size", size); apply(); toast(`Taille arabe : ${size}px`);
-    }));
-    document.querySelectorAll("[data-font-plus]").forEach((b) => b.addEventListener("click", () => {
-      size = Math.min(44, size + 2); store.set("ar_size", size); apply(); toast(`Taille arabe : ${size}px`);
-    }));
-    document.querySelectorAll("[data-theme-opt]").forEach((b) => b.addEventListener("click", () => {
-      theme = b.dataset.themeOpt; store.set("theme", theme); apply();
-    }));
+    document.querySelectorAll("[data-font-minus]").forEach((b) => b.addEventListener("click", () => { size = Math.max(18, size - 2); store.set("ar_size", size); apply(); toast(`Taille arabe : ${size}px`); }));
+    document.querySelectorAll("[data-font-plus]").forEach((b) => b.addEventListener("click", () => { size = Math.min(44, size + 2); store.set("ar_size", size); apply(); toast(`Taille arabe : ${size}px`); }));
+    document.querySelectorAll("[data-theme-opt]").forEach((b) => b.addEventListener("click", () => { theme = b.dataset.themeOpt; store.set("theme", theme); apply(); }));
     apply();
   }
-
-  /* Tiroir & navigation */
   function mountDrawer(titles) {
     const drawer = document.getElementById("drawer");
     const backdrop = document.getElementById("drawerBackdrop");
@@ -461,26 +702,35 @@
       document.querySelectorAll("#drawerNav .nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
       const sub = document.getElementById("headerSubtitle");
       if (sub && titles[view]) sub.textContent = titles[view];
-      close();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      close(); window.scrollTo({ top: 0, behavior: "smooth" });
     }
     document.getElementById("menuOpenBtn").addEventListener("click", open);
-    const homeOpen = document.getElementById("homeOpenMenuBtn");
-    if (homeOpen) homeOpen.addEventListener("click", open);
+    const ho = document.getElementById("homeOpenMenuBtn"); if (ho) ho.addEventListener("click", open);
     document.getElementById("menuCloseBtn").addEventListener("click", close);
     backdrop.addEventListener("click", close);
-    document.getElementById("drawerNav").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-view]");
-      if (btn) switchView(btn.dataset.view);
-    });
+    document.getElementById("drawerNav").addEventListener("click", (e) => { const b = e.target.closest("[data-view]"); if (b) switchView(b.dataset.view); });
     return { switchView, open, close };
   }
 
+  /* Export / Import JSON complet d'une app */
+  function exportJsonFile(filename, data) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    a.download = filename; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  }
+
   global.KGCore = {
-    APP_SIGNATURE, SURAHS, RECITERS, BUILTIN_SURAHS,
-    createStorage, stripTashkil, normalizeArabic, levenshtein, textSimilarity, nextSrs,
-    getGlobalAyah, getSurahAudioUrl, getAyahAudioUrl, fetchSurah,
-    escapeHtml, makeToaster, capPlugin, haptic, scheduleNativeAlarm, cancelNativeAlarm, initCapacitor,
-    mountSecurityModule, mountComfort, mountDrawer
+    APP_SIGNATURE, AUDIO_CACHE, API, db, createStorage,
+    fetchCachedJson, loadSurahList, loadSurah, getOfflineSurahIndex,
+    loadWordsBySurah, loadReciters, loadHadithCollections, loadHadiths,
+    loadAdhkar, translateText, loadPrayers,
+    downloadSurahAudioOffline, getOfflineAudioIndex, getPlayableAudioUrl,
+    stripTashkil, normalizeArabic, levenshtein, textSimilarity, nextSrs,
+    attachVolumeBoost, capPlugin, haptic, ensureNotificationPermission,
+    sendImmediateNotification, scheduleNativeAlarm, cancelNativeAlarm,
+    keepScreenAwake, initCapacitor, detectBiometricCapability,
+    verifyBiometricNow, mountSecurityModule, escapeHtml, makeToaster,
+    mountComfort, mountDrawer, exportJsonFile
   };
 })(window);

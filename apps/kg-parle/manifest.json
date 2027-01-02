@@ -1,0 +1,15 @@
+{
+  "name": "Kg-Parle",
+  "short_name": "Kg-Parle",
+  "description": "Apprendre l'arabe aux francophones : traducteur FR↔AR API, alphabet Unicode & voyelles, audio TTS, carnet SRS et jeux auditifs/visuels/mentaux. # Kele-GN #",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#06141f",
+  "theme_color": "#0b2234",
+  "orientation": "portrait",
+  "lang": "fr",
+  "author": "# Kele-GN #",
+  "id": "com.kelegn.kgparle",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+}
